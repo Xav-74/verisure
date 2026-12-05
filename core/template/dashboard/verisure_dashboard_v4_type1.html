@@ -1,7 +1,7 @@
 <div id="versiure_widget_flat_ID" class="eqLogic-widget eqLogic verisure_widget_flat verisure_widget_flat_#id# verisure" style="text-align:center; min-width:270px; max-width:270px; border:#border#; border-radius:#border-radius#; background-color:#background-color#; color:#color#; #style#;" data-eqType="#eqType#" data-translate-category="#translate_category#" data-category="#category#" data-tags="#tags#" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" data-version="dashboard">
 	
 	<div class="text-center widget-name" style="padding-left: 0px; margin-bottom: 0px;">
-		<span class="pull-left" style="padding-left: 3px;" title="{{Qualité du réseau : }}#networkstate#">
+		<span class="pull-left #networkstate_history#" style="padding-left: 3px;" title="{{Qualité du réseau : }}#networkstate_percent# %" data-cmd_id="#networkstate_id#">
 			<div id="img_quality_#id#"></div>
 		</span>
 		<span class="reportModeVisible">#name_display# <span class="object_name">#object_name#</span></span>
@@ -26,11 +26,11 @@
 		<div class="col-xs-12" id="column" style="width: 264px">
 			<div class="col-xs-6" id="tile" style="width: 126px; height: 75px;">
 				<div class="col-xs-12 label" style="text-align: center;">{{Alarme}}</div>
-				<div class="col-xs-12" id="infos"><i class="iconCmd#state_id#"></i></div>
+				<div class="col-xs-12 #state_history#" id="infos" data-cmd_id="#state_id#"><i class="iconCmd#state_id#"></i></div>
 			</div>
 			<div class="col-xs-6" id="tile" style="width: 126px; height: 75px;">
 				<div class="col-xs-12 label" style="text-align: center;">{{Activation}}</div>
-				<div class="col-xs-12" id="infos"><i class="iconCmd#enable_id#"></i></div>
+				<div class="col-xs-12 #enable_history#" id="infos" data-cmd_id="#enable_id#"><i class="iconCmd#enable_id#"></i></div>
 			</div>
         </div>
 		

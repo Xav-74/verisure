@@ -138,8 +138,8 @@ class verisure extends eqLogic {
 	/* fonction appelée après la fin de la séquence de sauvegarde */
     public function postSave() {
 		
-		$this->createCmd('enable', __('Etat Activation', __FILE__), 1, 'info', 'binary', 1, 0, ['generic_type', 'ALARM_ENABLE_STATE'], [], ['dashboard', 'lock'], ['mobile', 'lock']);	//0 = désarmée - 1 = armée
-		$this->createCmd('state', __('Etat Alarme', __FILE__), 2, 'info', 'binary', 1, 0, ['generic_type', 'ALARM_STATE'], ['invertBinary', 1], ['dashboard', 'alert'], ['mobile', 'alert']);		//0 = normale - 1 = déclenchée
+		$this->createCmd('enable', __('Etat Activation', __FILE__), 1, 'info', 'binary', 1, 1, ['generic_type', 'ALARM_ENABLE_STATE'], [], ['dashboard', 'lock'], ['mobile', 'lock']);	//0 = désarmée - 1 = armée
+		$this->createCmd('state', __('Etat Alarme', __FILE__), 2, 'info', 'binary', 1, 1, ['generic_type', 'ALARM_STATE'], ['invertBinary', 1], ['dashboard', 'alert'], ['mobile', 'alert']);		//0 = normale - 1 = déclenchée
 		$this->createCmd('mode', __('Mode Alarme', __FILE__), 3, 'info', 'string', 1, 0, [], [], ['dashboard', 'tile'], ['mobile', 'tile']);
 		$this->createCmd('armed', __('Mode Total', __FILE__), 4, 'action', 'other', 1, 0, ['generic_type', 'ALARM_ARMED'], [], [], []);
 		$this->createCmd('released', __('Désactiver', __FILE__), 5, 'action', 'other', 1, 0, ['generic_type', 'ALARM_RELEASED'], [], [], []);
@@ -151,7 +151,7 @@ class verisure extends eqLogic {
 			$this->createCmd('armed_day', __('Mode Jour', __FILE__), 8, 'action', 'other', 1, 0, ['generic_type', 'ALARM_SET_MODE'], [], [], []);
 			$this->createCmd('armed_ext', __('Mode Extérieur', __FILE__), 9, 'action', 'other', 1, 0, [], [], [], []);
 			$this->createCmd('getpictures', __('Demande Images', __FILE__), 10, 'action', 'select', 1, 0, [], [], [], []);
-			$this->createCmd('networkstate', __('Qualité Réseau', __FILE__), 11, 'info', 'numeric', 1, 0, [], [], [], []);
+			$this->createCmd('networkstate', __('Qualité Réseau', __FILE__), 11, 'info', 'numeric', 1, 1, [], [], [], []);
 			$this->createCmd('getstatehisto', __('Rafraichir via historique', __FILE__), 12, 'action', 'other', 1, 0, [], [], [], []);
 		}
 		
@@ -198,7 +198,7 @@ class verisure extends eqLogic {
 			$this->setConfiguration('connectedLock', 0);
 			$this->createCmd('armed_day', __('Mode Partiel', __FILE__), 7, 'action', 'other', 1, 0, ['generic_type', 'ALARM_SET_MODE'], [], [], []);
 			$this->createCmd('getpictures', __('Demande Images', __FILE__), 8, 'action', 'select', 1, 0, [], [], [], []);
-			$this->createCmd('networkstate', __('Qualité Réseau', __FILE__), 9, 'info', 'numeric', 1, 0, [], [], [], []);
+			$this->createCmd('networkstate', __('Qualité Réseau', __FILE__), 9, 'info', 'numeric', 1, 1, [], [], [], []);
 			$order = 10;
 
 			//Création de la commande mode Extérieur si option activée
@@ -311,6 +311,9 @@ class verisure extends eqLogic {
 
 		if ( $this->getConfiguration('alarmtype') == 3 )   { 
 			$replace['#connectedLock#'] = $this->getConfiguration('connectedLock');
+			// Commandes optionnelles : valeurs par défaut si elles n'existent pas
+    		$replace['#armed_ext_id#'] = "''";
+    		$replace['#armed_ext_visible#'] = 0;
 		}
 			
 		$this->emptyCacheWidget(); 		//vide le cache. Pratique pour le développement
@@ -323,6 +326,7 @@ class verisure extends eqLogic {
 			$replace['#' . $logicalId . '_name#'] = $cmd->getName();
 			$replace['#' . $logicalId . '#'] = $cmd->execCmd();
 			$replace['#' . $logicalId . '_visible#'] = $cmd->getIsVisible();
+			$replace['#' . $logicalId . '_history#'] = ($cmd->getIsHistorized() == 1) ? 'history cursor' : '';
 		}
 
 		// Traitement des commandes actions
@@ -342,6 +346,11 @@ class verisure extends eqLogic {
 				$replace['#' . $logicalId . '_listValue#'] = $listValue;
 			}
 		}
+
+		if (!is_numeric($replace['#networkstate#'] ?? null)) {
+			$replace['#networkstate#'] = 1;
+		}
+		$replace['#networkstate_percent#'] = round($replace['#networkstate#'] * 100);
 			
 		// On definit le template à appliquer par rapport à la version Jeedom utilisée
 		//if (version_compare(jeedom::version(), '4.0.0') >= 0) { }
