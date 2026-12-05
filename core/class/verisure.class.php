@@ -326,6 +326,7 @@ class verisure extends eqLogic {
 			$replace['#' . $logicalId . '_name#'] = $cmd->getName();
 			$replace['#' . $logicalId . '#'] = $cmd->execCmd();
 			$replace['#' . $logicalId . '_visible#'] = $cmd->getIsVisible();
+			$replace['#' . $logicalId . '_history#'] = ($cmd->getIsHistorized() == 1) ? 'history cursor' : '';
 		}
 
 		// Traitement des commandes actions
