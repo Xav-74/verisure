@@ -228,6 +228,9 @@ class verisure extends eqLogic {
 			$this->createCmd('mode_basic', __('Mode Basique', __FILE__), $order, 'info', 'string', 0, 0, ['generic_type', 'ALARM_MODE'], [], [], []); // création commande mode_basique pour homebridge
 		}
 
+		// Commande commune à tous les types : 10 derniers évènements (JSON)
+		$this->createCmd('last_events', __('Derniers évènements', __FILE__), 99, 'info', 'string', 0, 0, [], [], [], []);
+
 		$this->save(true);		//paramètre "true" -> ne lance pas le postsave()
 	}
 
@@ -667,6 +670,13 @@ class verisure extends eqLogic {
 				}
 			}
 
+			//getLastEvents
+			$result_GetReportAlarm = $MyAlarm->GetReportAlarm(null);
+			$response_GetReportAlarm = json_decode($result_GetReportAlarm[1], true);
+			if ( $result_GetReportAlarm[0] == 200 && isset($response_GetReportAlarm['data']['xSActV2']['reg']) )  {
+				$this->UpdateLastEvents($response_GetReportAlarm['data']['xSActV2']['reg'], 'ActV2');
+			}
+
 			$result_Logout = $MyAlarm->Logout();
           	
 			if ( $result_GetStateAlarm[2] == 200 && $response_GetStateAlarm['data']['xSCheckAlarmStatus']['res'] == "OK" )  {
@@ -696,6 +706,13 @@ class verisure extends eqLogic {
 			$response_getCamerasInformation = json_decode($result_getCamerasInformation[1], true);
 			$result_getSmartplugsInformation = $MyAlarm->getSmartplugsInformation();
 			$response_getSmartplugsInformation = json_decode($result_getSmartplugsInformation[1], true);
+
+			//getLastEvents
+			$result_getReportAlarm = $MyAlarm->getReportAlarm();
+			$response_getReportAlarm = json_decode($result_getReportAlarm[1], true);
+			if ( $result_getReportAlarm[0] == 200 && isset($response_getReportAlarm['data']['installation']['eventLog']['pagedList']) )  {
+				$this->UpdateLastEvents($response_getReportAlarm['data']['installation']['eventLog']['pagedList'], 'EventLog');
+			}
 
 			if ( $result_getClimatesInformation[0] == 200 && $result_getDoorWindowsInformation[0] == 200 && $result_getCamerasInformation[0] == 200 && $result_getSmartplugsInformation[0] == 200)  {
 				$tab_device = array();
@@ -738,6 +755,14 @@ class verisure extends eqLogic {
 			$result_Login = $MyAlarm->Login();
           	$result_GetHistory = $MyAlarm->GetStateAlarmFromHistory(null);
 			$response_GetHistory = json_decode($result_GetHistory[1], true);
+
+			//getLastEvents
+			$result_GetReportAlarm = $MyAlarm->GetReportAlarm(null);
+			$response_GetReportAlarm = json_decode($result_GetReportAlarm[1], true);
+			if ( $result_GetReportAlarm[0] == 200 && isset($response_GetReportAlarm['data']['xSActV2']['reg']) )  {
+				$this->UpdateLastEvents($response_GetReportAlarm['data']['xSActV2']['reg'], 'ActV2');
+			}
+
 			$result_Logout = $MyAlarm->Logout();
 			          
           	if ( $result_GetHistory[0] == 200 )  {
@@ -1104,6 +1129,84 @@ class verisure extends eqLogic {
 			}
 			return $res;
 		}
+	}
+
+	public function UpdateLastEvents(array $events, $source)	{	//Type 1 2 & 3 - $source : 'ActV2' (types 1 & 3) ou 'EventLog' (type 2)
+
+		// Types 1 & 3
+		$deviceTypes  = array(13, 16, 24);
+		$centralTypes = array(25, 26, 29);
+		$appSources   = array('ios', 'android');
+
+		// Type 2
+		$armTitles = array(
+			'ARMED_AWAY' => __('Activation en mode total', __FILE__),
+			'ARMED_HOME' => __('Activation en mode partiel', __FILE__),
+			'DISARMED'   => __('Désactivation', __FILE__)
+		);
+		$categoryTitles = array(
+			'INTRUSION' => __('Intrusion', __FILE__),
+			'SOS'       => __('SOS', __FILE__),
+			'PICTURE'   => __('Photo', __FILE__)
+		);
+
+		$list = array();
+		foreach ($events as $event) {
+			if (count($list) >= 10) { break; }
+
+			if ( $source == 'ActV2' )  {		// Types 1 & 3
+				$type = intval($event['type'] ?? 0);
+				// Même filtre que la modale report (demandes de statut sans utilisateur)
+				if ( $type == 16 && ($event['source'] ?? '') == ' ' && ($event['myVerisureUser'] ?? null) == null )  { continue; }
+
+				$ts = strtotime($event['time'] ?? '');
+				$date = ($ts !== false) ? date('Y-m-d H:i:s', $ts) : ($event['time'] ?? '');
+
+				if ( in_array(strtolower(trim($event['source'] ?? '')), $appSources) )  { $user = __('Application', __FILE__); }
+				else if ( in_array($type, $centralTypes) )  { $user = __('Centrale', __FILE__); }
+				else if ( in_array($type, $deviceTypes) && empty($event['myVerisureUser']) )  { $user = $event['device'] ?? ''; }
+				else  { $user = $event['myVerisureUser'] ?? ''; }
+
+				$list[] = array(
+					'date'  => $date,
+					'title' => $event['alias'] ?? '',
+					'user'  => trim($user)
+				);
+			}
+
+			if ( $source == 'EventLog' )  {		// Type 2
+				$category = $event['eventCategory'] ?? '';
+
+				$date = '';
+				if ( !empty($event['eventTime']) )  {
+					$d = new DateTime($event['eventTime'], new DateTimeZone('UTC'));
+					$d->setTimezone(new DateTimeZone(config::byKey('timezone')));
+					$date = $d->format('Y-m-d H:i:s');
+				}
+
+				$guiLabel = trim($event['device']['gui']['label'] ?? '');	// device peut être null
+				$area     = trim($event['device']['area'] ?? '');
+
+				if ( $category == 'ARM' || $category == 'DISARM' )  {		// Même test que la modale report
+					$armState = $event['armState'] ?? '';
+					$title = $armTitles[$armState] ?? $armState;
+					$parts = array($guiLabel, trim($event['userName'] ?? ''));
+				}
+				else  {
+					$title = $categoryTitles[$category] ?? ucfirst(strtolower($category));
+					$parts = array($guiLabel, $area);
+				}
+
+				$list[] = array(
+					'date'  => $date,
+					'title' => $title,
+					'user'  => implode(' - ', array_filter($parts, 'strlen'))	// pas de " - " orphelin si un champ est vide
+				);
+			}
+		}
+
+		$this->checkAndUpdateCmd('last_events', json_encode($list, JSON_UNESCAPED_UNICODE));
+		log::add('verisure', 'debug', '│ Last events updated ('.count($list).' events)');
 	}
 
 	public function GetPhotosRequest($device, $code = null)	{		//Type 1 2 & 3
