@@ -1,63 +1,46 @@
-.verisure_widget_flat .container-fluid {
-	margin : 3px 3px 3px 3px !important;
-	padding : 0px 0px 0px 0px !important;
-}
+/*
+ * verisure - Widget dashboard : Thème clair (core2019_Light / Legacy)
+ * Uniquement les couleurs : la mise en page est dans verisure_dashboard_style_common.css
+ */
 
-.verisure_widget_flat #column {
-	padding: 0px 0px 0px 0px !important;
-	margin: 0px 0px 0px 0px !important;
-}
+.verisure_flat {
 
-.verisure_widget_flat #tile {
-	margin : 3px 3px 3px 3px !important;
-	padding : 0px 0px 0px 0px !important;
-	background-color : rgb(var(--bg-color)) !important;
-	filter : contrast(105%);
-	border : solid;
-	border-width : 2px;
-	border-radius : 10px;
-	border-color : rgb(225,225,225);
-}
+	/* Fond */
+	--verisure-widget: linear-gradient(180deg, #f1f4f8 0%, #eaeef3 100%);
 
-.verisure_widget_flat .label {
-	margin-bottom: 0px;
-}
+	/* Textes */
+	--verisure-text: #0f172a;
+	--verisure-muted: #5b6475;
+	--verisure-dim: #8a93a3;
 
-.verisure_widget_flat #infos {
-	margin-top: 10px;
-	margin-bottom: 0px;
-}
+	/* Surfaces */
+	--verisure-card: linear-gradient(180deg, #e4e8ee, #dde2e9);
+	--verisure-border: rgba(15, 23, 42, 0.08);
+	--verisure-inset: #d5dbe3;
+	--verisure-shadow: none;
 
-.verisure_widget_flat #devices {
-		margin-top: 15px;
-		margin-bottom: 0px;
-}
+	/* Anneau, frise, interrupteurs */
+	--verisure-track: #cbd2dc;
 
-.verisure_widget_flat #actions {
-	margin-top: 10px;
-	margin-bottom: 20px;
-}
+	/* Icône du titre (blanc illisible sur fond clair : couleur du texte) */
+	--verisure-logo: var(--verisure-text);
 
-.verisure_widget_flat #images {
-	margin-top: 10px;
-	margin-bottom: 20px;
-}
+	/* Icônes, bouton Actualiser (bleu myBMW) */
+	--verisure-icon: #3a5a7a;
+	--verisure-icon-text: #3a5a7a;
+	--verisure-icon-bg: rgba(58, 90, 122, 0.16);
 
-.verisure_widget_flat .verisure_btn {
-	border : 1px solid var(--txt-color) !important;
-	border-radius : 10px !important;
-	background-color : rgb(var(--bg-color)) !important;
-	filter : contrast(90%);
-	width : 32px; 
-}
+	/* Qualité du réseau : barres éteintes */
+	--verisure-signal-off: rgba(58, 90, 122, 0.30);
 
-.verisure_widget_flat .verisure_select {
-	border : 1px solid var(--txt-color) !important;
-	border-radius : 10px !important;
-	margin : 3px 3px 3px 3px !important;
-    background-color : rgb(var(--bg-color)) !important;
-	filter : contrast(90%);
-	width : 180px;
-	height : 30px;
-	text-align: left;
+	/* Fond des tuiles Images (bleu teinté) */
+	--verisure-cam-bg: linear-gradient(180deg, rgba(58, 90, 122, 0.26), rgba(58, 90, 122, 0.14));
+
+	/* États : Total (vert), Partiel / Jour / Nuit / Extérieur (jaune), Désactivée (rouge) */
+	--verisure-ok: #059669;
+	--verisure-ok-bg: rgba(5, 150, 105, 0.10);
+	--verisure-warn: #fbbf24;
+	--verisure-warn-bg: rgba(251, 191, 36, 0.18);
+	--verisure-alert: #dc2626;
+	--verisure-alert-bg: rgba(220, 38, 38, 0.10);
 }

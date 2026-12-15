@@ -229,7 +229,9 @@ class verisure extends eqLogic {
 		}
 
 		// Commande commune à tous les types : 10 derniers évènements (JSON)
-		$this->createCmd('last_events', __('Derniers évènements', __FILE__), 99, 'info', 'string', 0, 0, [], [], [], []);
+		$this->createCmd('lastEvents', __('Derniers évènements', __FILE__), 99, 'info', 'string', 1, 0, [], [], [], []);
+		// Commande commune à tous les types : date de la dernière mise à jour réussie (affichée dans le widget)
+		$this->createCmd('lastUpdate', __('Dernière mise à jour', __FILE__), 100, 'info', 'string', 1, 0, [], [], [], []);
 
 		$this->save(true);		//paramètre "true" -> ne lance pas le postsave()
 	}
@@ -288,35 +290,18 @@ class verisure extends eqLogic {
 		}
 		$version = jeedom::versionAlias($_version);
 		$replace['#version#'] = $_version;
-			
-		if ( $this->getConfiguration('alarmtype') == 2 )   { 
-			$replace['#nb_smartplug#'] = $this->getConfiguration('nb_smartplug');
-			$replace['#nb_climate#'] = $this->getConfiguration('nb_climate');
-			$replace['#nb_doorsensor#'] = $this->getConfiguration('nb_doorsensor');
-			$replace['#nb_camera#'] = $this->getConfiguration('nb_camera');
-			$replace['#nb_device#'] = $this->getConfiguration('nb_device');
+		$alarmtype = $this->getConfiguration('alarmtype');
 
-			$device_array = $this->getConfiguration('devices');
-			$nb_smartplug = $this->getConfiguration('nb_smartplug');
-			$doorWindowIndex = 0;
-			$doorWindowDevices = array();
-
-			for ($j = 0; $j < $nb_smartplug; $j++) {
-				if (($device_array['smartplugType'.$j] ?? null) === "doorWindowDevice") {
-					$doorWindowDevices[] = array(
-						'id' => $device_array['smartplugID'.$j] ?? '',
-						'name' => $device_array['smartplugName'.$j] ?? ''
-					);
-				}
-			}
-			$replace['#doorWindowDevices_json#'] = json_encode($doorWindowDevices);
+		if ( $alarmtype == 3 )   { 
+			$replace['#connectedLock#'] = intval($this->getConfiguration('connectedLock', 0));
 		}
 
-		if ( $this->getConfiguration('alarmtype') == 3 )   { 
-			$replace['#connectedLock#'] = $this->getConfiguration('connectedLock');
-			// Commandes optionnelles : valeurs par défaut si elles n'existent pas
-    		$replace['#armed_ext_id#'] = "''";
-    		$replace['#armed_ext_visible#'] = 0;
+		// Commandes optionnelles : valeurs par défaut si elles n'existent pas (remplacées ci-dessous si la commande existe)
+		foreach (array('armed_day', 'armed_night', 'armed_ext', 'armed_home', 'getpictures', 'networkstate', 'connectedLockState', 'connectedLockOpen', 'connectedLockClose', 'lastEvents', 'lastUpdate') as $logicalId) {
+			$replace['#' . $logicalId . '_id#'] = "''";
+			$replace['#' . $logicalId . '_visible#'] = 0;
+			$replace['#' . $logicalId . '#'] = '';
+			$replace['#' . $logicalId . '_history#'] = '';
 		}
 			
 		$this->emptyCacheWidget(); 		//vide le cache. Pratique pour le développement
@@ -329,6 +314,7 @@ class verisure extends eqLogic {
 			$replace['#' . $logicalId . '_name#'] = $cmd->getName();
 			$replace['#' . $logicalId . '#'] = $cmd->execCmd();
 			$replace['#' . $logicalId . '_visible#'] = $cmd->getIsVisible();
+			$replace['#' . $logicalId . '_valueDate#'] = $cmd->getValueDate();
 			$replace['#' . $logicalId . '_history#'] = ($cmd->getIsHistorized() == 1) ? 'history cursor' : '';
 		}
 
@@ -339,27 +325,100 @@ class verisure extends eqLogic {
 			else { $logicalId = $cmd->getLogicalId(); }
 			$replace['#' . $logicalId . '_id#'] = $cmd->getId();
 			$replace['#' . $logicalId . '_visible#'] = $cmd->getIsVisible();
-			if ($cmd->getSubType() == 'select') {
-				$listValue = "<option value>" . $cmd->getName() . "</option>";
-				$listValueArray = explode(';', $cmd->getConfiguration('listValue'));
-				foreach ($listValueArray as $value) {
-					list($id, $name) = explode('|', $value);
-					$listValue = $listValue . "<option value=" . $id . ">" . $name . "</option>";
-				}
-				$replace['#' . $logicalId . '_listValue#'] = $listValue;
-			}
+		}
+
+		// Valeurs insérées telles quelles dans le JavaScript du widget (chaînes JSON : apostrophes et guillemets sans risque)
+		$jsFlags = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
+		foreach (array('mode', 'lastEvents', 'lastUpdate') as $logicalId) {
+			$replace['#' . $logicalId . '_js#'] = json_encode((string) ($replace['#' . $logicalId . '#'] ?? ''), $jsFlags);
 		}
 
 		if (!is_numeric($replace['#networkstate#'] ?? null)) {
 			$replace['#networkstate#'] = 1;
 		}
 		$replace['#networkstate_percent#'] = round($replace['#networkstate#'] * 100);
+
+		// Libellés de la commande mode (mêmes traductions que checkAndUpdateCmd('mode', ...) dans ce fichier) -> clé utilisée par le widget
+		$modeLabels = array(
+			__('Désactivée', __FILE__) => 'off',
+			__('Total', __FILE__) => 'total',
+			__('Nuit', __FILE__) => 'night',
+			__('Jour', __FILE__) => 'day',
+			__('Partiel', __FILE__) => 'partial',
+			__('Extérieur', __FILE__) => 'ext',
+			__('Total + Ext', __FILE__) => 'total+ext',
+			__('Nuit + Ext', __FILE__) => 'night+ext',
+			__('Jour + Ext', __FILE__) => 'day+ext',
+			__('Partiel + Ext', __FILE__) => 'partial+ext'
+		);
+		$replace['#modeLabels_json#'] = json_encode($modeLabels, $jsFlags);
+
+		// Détecteurs photo (liste de la commande getpictures : "id|nom;id|nom")
+		$pictureDevices = array();
+		$cmdPictures = $this->getCmd('action', 'getpictures');
+		if ( is_object($cmdPictures) && $cmdPictures->getConfiguration('listValue', '') != '' )  {
+			foreach (explode(';', $cmdPictures->getConfiguration('listValue')) as $value) {
+				$parts = explode('|', $value, 2);
+				if ( trim($parts[0]) == '' )  { continue; }
+				$pictureDevices[] = array('id' => $parts[0], 'name' => $parts[1] ?? $parts[0]);
+			}
+		}
+		$replace['#pictureDevices_json#'] = json_encode($pictureDevices, $jsFlags);
+
+		// Type 2 : modules (températures, ouvrants, prises pilotables) à partir des commandes existantes
+		if ( $alarmtype == 2 )   { 
+			$modules = array('climate' => array(), 'door' => array(), 'plug' => array());
+			$device_array = $this->getConfiguration('devices');
+			for ($j = 0; $j < $this->getConfiguration('nb_smartplug'); $j++) {
+				$deviceId = $device_array['smartplugID'.$j] ?? '';
+				$deviceName = $device_array['smartplugName'.$j] ?? $deviceId;
+				$deviceType = $device_array['smartplugType'.$j] ?? '';
+				if ( $deviceId === '' )  { continue; }
+
+				if ( $deviceType == 'climateDevice' )  {
+					$cmdTemp = $this->getCmd('info', $deviceId.'::Temp');
+					if ( !is_object($cmdTemp) )  { continue; }
+					$cmdHumidity = $this->getCmd('info', $deviceId.'::Humidity');
+					$modules['climate'][] = array(
+						'type' => 'climate',
+						'name' => $deviceName,
+						'temp_id' => $cmdTemp->getId(),
+						'temp' => $cmdTemp->execCmd(),
+						'hum_id' => is_object($cmdHumidity) ? $cmdHumidity->getId() : '',
+						'hum' => is_object($cmdHumidity) ? $cmdHumidity->execCmd() : ''
+					);
+				}
+				if ( $deviceType == 'doorWindowDevice' )  {
+					$cmdState = $this->getCmd('info', $deviceId.'::State');
+					if ( !is_object($cmdState) )  { continue; }
+					$modules['door'][] = array('type' => 'door', 'name' => $deviceName, 'state_id' => $cmdState->getId(), 'state' => $cmdState->execCmd());
+				}
+				if ( $deviceType == 'smartPlugDevice' )  {
+					$cmdState = $this->getCmd('info', $deviceId.'::State');
+					$cmdOn = $this->getCmd('action', $deviceId.'::On');
+					$cmdOff = $this->getCmd('action', $deviceId.'::Off');
+					if ( !is_object($cmdState) )  { continue; }
+					$modules['plug'][] = array(
+						'type' => 'plug',
+						'name' => $deviceName,
+						'state_id' => $cmdState->getId(),
+						'state' => $cmdState->execCmd(),
+						'on_id' => is_object($cmdOn) ? $cmdOn->getId() : '',
+						'off_id' => is_object($cmdOff) ? $cmdOff->getId() : ''
+					);
+				}
+			}
+			$replace['#modules_json#'] = json_encode(array_merge($modules['climate'], $modules['door'], $modules['plug']), $jsFlags);
+		}
+
+		// Version des feuilles de style (date de la plus récente) : ajoutée à leur URL pour que les navigateurs ne gardent pas une ancienne version en cache
+		$cssFiles = glob(__DIR__ . '/../template/dashboard/*.css');
+		$replace['#css_version#'] = $cssFiles ? max(array_map('filemtime', $cssFiles)) : 0;
 			
-		// On definit le template à appliquer par rapport à la version Jeedom utilisée
-		//if (version_compare(jeedom::version(), '4.0.0') >= 0) { }
-		if ( $this->getConfiguration('alarmtype') == 1 ) { $template = 'verisure_dashboard_v4_type1'; }
-		if ( $this->getConfiguration('alarmtype') == 2 ) { $template = 'verisure_dashboard_v4_type2'; }
-		if ( $this->getConfiguration('alarmtype') == 3 ) { $template = 'verisure_dashboard_v4_type3'; }
+		// On definit le template à appliquer par rapport au type d'alarme
+		if ( $alarmtype == 1 ) { $template = 'verisure_dashboard_v4_type1'; }
+		if ( $alarmtype == 2 ) { $template = 'verisure_dashboard_v4_type2'; }
+		if ( $alarmtype == 3 ) { $template = 'verisure_dashboard_v4_type3'; }
 		$replace['#template#'] = $template;
 
 		$filepath = 'plugins/'.__CLASS__.'/core/template/'.$version.'/'.$template.'.html';
@@ -681,6 +740,7 @@ class verisure extends eqLogic {
           	
 			if ( $result_GetStateAlarm[2] == 200 && $response_GetStateAlarm['data']['xSCheckAlarmStatus']['res'] == "OK" )  {
 				$res = $response_GetStateAlarm['data']['xSCheckAlarmStatus']['protomResponse'];
+				$this->checkAndUpdateCmd('lastUpdate', date('d/m/Y H:i:s'));
 				log::add('verisure', 'debug', '└───────── Status updated successfully ─────────');
 			}
 			else  {
@@ -737,6 +797,7 @@ class verisure extends eqLogic {
 			if ( $result_getStateAlarm[0] == 200 && $response_getStateAlarm['data']['installation']['armState']['statusType'] != "" )  {
 				$res = $response_getStateAlarm['data']['installation']['armState']['statusType'];
 				$this->SetDeviceAttribute();
+				$this->checkAndUpdateCmd('lastUpdate', date('d/m/Y H:i:s'));
 				log::add('verisure', 'debug', '└───────── Status updated successfully ─────────');
 			}
 			else  {
@@ -767,6 +828,7 @@ class verisure extends eqLogic {
 			          
           	if ( $result_GetHistory[0] == 200 )  {
 				$res = $response_GetHistory['data']['xSActV2'];
+				$this->checkAndUpdateCmd('lastUpdate', date('d/m/Y H:i:s'));
 				//log::add('verisure', 'debug', '└───────── Status updated successfully from history ─────────');
 			}
 			else  {
@@ -1134,6 +1196,7 @@ class verisure extends eqLogic {
 	public function UpdateLastEvents(array $events, $source)	{	//Type 1 2 & 3 - $source : 'ActV2' (types 1 & 3) ou 'EventLog' (type 2)
 
 		// Types 1 & 3
+		$armTypes     = array(1, 2, 31, 32, 40, 46, 202, 203, 204, 311);		// activations / désactivations (mêmes types que la modale report)
 		$deviceTypes  = array(13, 16, 24);
 		$centralTypes = array(25, 26, 29);
 		$appSources   = array('ios', 'android');
@@ -1170,7 +1233,8 @@ class verisure extends eqLogic {
 				$list[] = array(
 					'date'  => $date,
 					'title' => $event['alias'] ?? '',
-					'user'  => trim($user)
+					'user'  => trim($user),
+					'arm'   => in_array($type, $armTypes)		// changement de mode : date utilisée par le widget ("depuis le")
 				);
 			}
 
@@ -1187,7 +1251,8 @@ class verisure extends eqLogic {
 				$guiLabel = trim($event['device']['gui']['label'] ?? '');	// device peut être null
 				$area     = trim($event['device']['area'] ?? '');
 
-				if ( $category == 'ARM' || $category == 'DISARM' )  {		// Même test que la modale report
+				$isArm = ( $category == 'ARM' || $category == 'DISARM' );
+				if ( $isArm )  {		// Même test que la modale report
 					$armState = $event['armState'] ?? '';
 					$title = $armTitles[$armState] ?? $armState;
 					$parts = array($guiLabel, trim($event['userName'] ?? ''));
@@ -1200,12 +1265,13 @@ class verisure extends eqLogic {
 				$list[] = array(
 					'date'  => $date,
 					'title' => $title,
-					'user'  => implode(' - ', array_filter($parts, 'strlen'))	// pas de " - " orphelin si un champ est vide
+					'user'  => implode(' - ', array_filter($parts, 'strlen')),	// pas de " - " orphelin si un champ est vide
+					'arm'   => $isArm		// changement de mode : date utilisée par le widget ("depuis le")
 				);
 			}
 		}
 
-		$this->checkAndUpdateCmd('last_events', json_encode($list, JSON_UNESCAPED_UNICODE));
+		$this->checkAndUpdateCmd('lastEvents', json_encode($list, JSON_UNESCAPED_UNICODE));
 		log::add('verisure', 'debug', '│ Last events updated ('.count($list).' events)');
 	}
 
@@ -1478,7 +1544,7 @@ class verisureCmd extends cmd {
 						case 'B':
 							$eqlogic->checkAndUpdateCmd('enable', "1");
 							if ( $eqlogic->getConfiguration('alarmtype') == 1 ) { $eqlogic->checkAndUpdateCmd('mode', __('Jour + Ext', __FILE__)); $eqlogic->checkAndUpdateCmd('mode_basic', __('Jour', __FILE__)); }
-							if ( $eqlogic->getConfiguration('alarmtype') == 3 ) { $eqlogic->checkAndUpdateCmd('mode', __('Partiel + Ext', __FILE)); $eqlogic->checkAndUpdateCmd('mode_basic', __('Partiel', __FILE__)); }
+							if ( $eqlogic->getConfiguration('alarmtype') == 3 ) { $eqlogic->checkAndUpdateCmd('mode', __('Partiel + Ext', __FILE__)); $eqlogic->checkAndUpdateCmd('mode_basic', __('Partiel', __FILE__)); }
 							$eqlogic->checkAndUpdateCmd('networkstate', $eqlogic->SetNetworkState(1));
 						break;
 						case 'Erreur commande Verisure':
@@ -1601,7 +1667,7 @@ class verisureCmd extends cmd {
 						break;
 						case 'C':
 							$eqlogic->checkAndUpdateCmd('enable', "1");
-							$eqlogic->checkAndUpdateCmd('mode', __('Nuit + Ext', __FILE));
+							$eqlogic->checkAndUpdateCmd('mode', __('Nuit + Ext', __FILE__));
 							$eqlogic->checkAndUpdateCmd('mode_basic', __('Nuit', __FILE__));
 							$eqlogic->checkAndUpdateCmd('networkstate', $eqlogic->SetNetworkState(1));
 						break;
@@ -1624,7 +1690,7 @@ class verisureCmd extends cmd {
 						break;
 						case 'B':
 							$eqlogic->checkAndUpdateCmd('enable', "1");
-							if ( $eqlogic->getConfiguration('alarmtype') == 1 ) { $eqlogic->checkAndUpdateCmd('mode', __('Jour + Ext', __FILE)); $eqlogic->checkAndUpdateCmd('mode_basic', __('Jour', __FILE__)); }
+							if ( $eqlogic->getConfiguration('alarmtype') == 1 ) { $eqlogic->checkAndUpdateCmd('mode', __('Jour + Ext', __FILE__)); $eqlogic->checkAndUpdateCmd('mode_basic', __('Jour', __FILE__)); }
 							if ( $eqlogic->getConfiguration('alarmtype') == 3 ) { $eqlogic->checkAndUpdateCmd('mode', __('Partiel + Ext', __FILE__)); $eqlogic->checkAndUpdateCmd('mode_basic', __('Partiel', __FILE__)); }
 							$eqlogic->checkAndUpdateCmd('networkstate', $eqlogic->SetNetworkState(1));
 						break;
@@ -1842,6 +1908,12 @@ class verisureCmd extends cmd {
 					break;
 				}
 			}
+		}
+
+		// Dernière mise à jour : après une activation / désactivation (ou une action serrure / prise) réussie
+		// (getstate et getstatehisto la mettent déjà à jour dans GetStateAlarm() / GetStateAlarmFromHistory())
+		if ( !in_array($logical, array('getstate', 'getstatehisto', 'getpictures')) && isset($state) && $state !== null && $state !== '' && $state != 'Erreur commande Verisure' )  {
+			$eqlogic->checkAndUpdateCmd('lastUpdate', date('d/m/Y H:i:s'));
 		}
 		
 		$eqlogic->refreshWidget();	

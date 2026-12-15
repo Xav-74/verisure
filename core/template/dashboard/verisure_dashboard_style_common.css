@@ -1,0 +1,734 @@
+/*
+ * verisure - Widget dashboard : mise en page commune à tous les thèmes et à tous les types d'alarme
+ * Les couleurs sont définies par variables dans verisure_dashboard_style_dark.css / verisure_dashboard_style_light.css
+ */
+
+/* ---------- Conteneur ---------- */
+
+/* Même marge (12px) en haut, en bas et sur les côtés, plus la bordure (1px).
+   Toutes les hauteurs sont fixes : la hauteur du widget (calculée dans le template) en découle exactement. */
+.verisure_flat {
+	display: flex !important;
+	flex-direction: column;
+	gap: 8px;
+	box-sizing: border-box !important;
+	padding: 12px !important;
+	overflow: hidden;
+	text-align: left;
+	line-height: normal;
+	background: var(--verisure-widget) !important;
+	border: 1px solid var(--verisure-border) !important;		/* même bordure que les cartes (remplace la bordure Jeedom #border#) */
+	border-radius: 18px !important;
+	box-shadow: var(--verisure-shadow);
+}
+
+.verisure_flat *,
+.verisure_flat *::before,
+.verisure_flat *::after {
+	box-sizing: border-box;
+}
+
+/* Graphique de fond optionnel de Jeedom : hors du flux pour ne pas décaler le contenu */
+.verisure_flat > .eqlogicbackgraph {
+	position: absolute !important;
+}
+
+/* ---------- Couleur d'état (classes is-*) ---------- */
+
+/* --vs-state : remplissages (anneau, bordure, pastille) / --vs-state-text : textes et icônes / --vs-state-bg : fonds teintés */
+.verisure_flat,
+.verisure_flat .is-neutral {
+	--vs-state: var(--verisure-icon-text);
+	--vs-state-text: var(--verisure-icon-text);
+	--vs-state-bg: var(--verisure-icon-bg);
+}
+
+.verisure_flat .is-ok {
+	--vs-state: var(--verisure-ok);
+	--vs-state-text: var(--verisure-ok);
+	--vs-state-bg: var(--verisure-ok-bg);
+}
+
+.verisure_flat .is-warn {
+	--vs-state: var(--verisure-warn);
+	--vs-state-text: var(--verisure-warn);
+	--vs-state-bg: var(--verisure-warn-bg);
+}
+
+.verisure_flat .is-alert {
+	--vs-state: var(--verisure-alert);
+	--vs-state-text: var(--verisure-alert);
+	--vs-state-bg: var(--verisure-alert-bg);
+}
+
+/* ---------- Barre de titre personnalisée ---------- */
+
+.verisure_flat .vs-header {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 10px;
+	height: 40px;
+	padding: 0 2px;
+}
+
+.verisure_flat .vs-logo {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	font-size: 21px;
+	color: var(--verisure-logo);
+}
+
+.verisure_flat .vs-header__text {
+	flex: 1;
+	min-width: 0;
+}
+
+.verisure_flat .vs-header__name {
+	display: block;
+	overflow: hidden;
+	font-size: 14.5px;
+	font-weight: 600;
+	line-height: 19px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--verisure-text) !important;
+	text-decoration: none !important;
+}
+
+.verisure_flat .vs-header__name .object_name {
+	font-size: 11px;
+	font-weight: 400;
+	color: var(--verisure-dim);
+}
+
+.verisure_flat .vs-header__sub {
+	overflow: hidden;
+	font-size: 11px;
+	line-height: 15px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--verisure-dim);
+}
+
+.verisure_flat .vs-header__sub i {
+	margin-right: 4px;
+}
+
+.verisure_flat .vs-refresh {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	font-size: 13px;
+	color: #ffffff;
+	background: var(--verisure-icon);
+	border-radius: 50%;
+	cursor: pointer;
+}
+
+.verisure_flat .vs-refresh:hover {
+	filter: brightness(1.15);
+}
+
+/* Le bouton porte les classes natives "cmd refresh" (rotation de l'icône pendant les actions, gérée par Jeedom) :
+   on neutralise les styles du cœur prévus pour la petite icône de la barre de titre standard */
+div.eqLogic-widget.verisure_flat span.vs-refresh.cmd.refresh {
+	margin: 0 !important;
+}
+
+div.eqLogic-widget.verisure_flat span.vs-refresh.cmd.refresh > i,
+div.eqLogic-widget.verisure_flat span.vs-refresh.cmd.refresh > i:hover {
+	font-size: 13px !important;
+	color: #ffffff !important;
+}
+
+/* Qualité du réseau : barres de signal dans un bouton rond secondaire */
+.verisure_flat .vs-network {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	background: var(--verisure-icon-bg);
+	border-radius: 50%;
+}
+
+.verisure_flat .vs-signal {
+	display: flex;
+	align-items: flex-end;
+	gap: 2px;
+	height: 13px;
+}
+
+.verisure_flat .vs-signal b {
+	width: 3px;
+	background: var(--verisure-signal-off);
+	border-radius: 1px;
+}
+
+.verisure_flat .vs-signal b:nth-child(1) { height: 3px; }
+.verisure_flat .vs-signal b:nth-child(2) { height: 5.5px; }
+.verisure_flat .vs-signal b:nth-child(3) { height: 8px; }
+.verisure_flat .vs-signal b:nth-child(4) { height: 10.5px; }
+.verisure_flat .vs-signal b:nth-child(5) { height: 13px; }
+
+.verisure_flat .vs-signal b.is-on {
+	background: var(--verisure-icon-text);
+}
+
+/* Eléments cliquables : pointeur sur toute la surface (le cœur Jeedom impose son curseur sur certains éléments enfants) */
+.verisure_flat .vs-cmd,
+.verisure_flat .vs-cmd *,
+.verisure_flat .vs-cam,
+.verisure_flat .vs-cam *,
+.verisure_flat .vs-toggle {
+	cursor: pointer !important;
+}
+
+/* ---------- Eléments génériques ---------- */
+
+.verisure_flat .vs-card {
+	flex: none;
+	background: var(--verisure-card);
+	border: 1px solid var(--verisure-border);
+	border-radius: 13px;
+	box-shadow: var(--verisure-shadow);
+}
+
+.verisure_flat .vs-label {
+	overflow: hidden;
+	font-size: 11px;
+	line-height: 14px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--verisure-muted);
+}
+
+.verisure_flat .vs-value {
+	overflow: hidden;
+	font-size: 14.5px;
+	font-weight: 600;
+	line-height: 18px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--verisure-text);
+}
+
+.verisure_flat .vs-card__title {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	height: 16px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 16px;
+	letter-spacing: 0.06em;
+	white-space: nowrap;
+	text-transform: uppercase;
+	color: var(--verisure-muted);
+}
+
+.verisure_flat .vs-card__title > i {
+	width: 14px;
+	font-size: 12px;
+	text-align: center;
+	color: var(--verisure-icon-text);
+}
+
+.verisure_flat .vs-card__aside {
+	margin-left: auto;
+	font-size: 11.5px;
+	font-weight: 500;
+	letter-spacing: 0;
+	text-transform: none;
+	white-space: nowrap;
+	color: var(--verisure-muted);
+}
+
+.verisure_flat .vs-card__aside b {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--verisure-text);
+}
+
+.verisure_flat .vs-empty {
+	font-size: 11.5px;
+	line-height: 16px;
+	color: var(--verisure-dim);
+}
+
+/* ---------- Bandeau alarme : anneau, état, mode, date ---------- */
+
+.verisure_flat .vs-hero {
+	display: flex;
+	overflow: hidden;		/* le halo de l'anneau s'arrête net au bord du bandeau */
+	align-items: center;
+	gap: 14px;
+	height: 104px;
+	padding: 0 14px;
+}
+
+.verisure_flat .vs-ring {
+	position: relative;
+	flex: none;
+	width: 78px;
+	height: 78px;
+	/* Anneau plein dessiné par une bordure (plus net qu'un tracé SVG superposé à une piste) */
+	border: 6px solid var(--vs-state);
+	border-radius: 50%;
+	/* Halo lumineux rond dans la couleur du mode, presque jusqu'au bord du bandeau (13px au-dessus et au-dessous) */
+	box-shadow: 0 0 20px 3px color-mix(in srgb, var(--vs-state) 45%, transparent);
+}
+
+.verisure_flat .vs-ring__icon {
+	position: absolute;
+	inset: 7px;
+	display: grid;
+	place-items: center;
+	font-size: 22px;
+	color: var(--vs-state-text);
+	background: var(--vs-state-bg);
+	border-radius: 50%;
+}
+
+.verisure_flat .vs-hero__info {
+	flex: 1;
+	min-width: 0;
+}
+
+.verisure_flat .vs-hero__state {
+	overflow: hidden;
+	font-size: 21px;
+	font-weight: 700;
+	line-height: 26px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--vs-state-text);
+}
+
+.verisure_flat .vs-hero__mode {
+	overflow: hidden;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 17px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--verisure-text);
+}
+
+.verisure_flat .vs-hero__since {
+	margin-top: 4px;
+	overflow: hidden;
+	font-size: 11px;
+	line-height: 14px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--verisure-muted);
+}
+
+/* ---------- Serrure connectée (type 3) ---------- */
+
+.verisure_flat .vs-lock {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 54px;
+	padding: 0 7px 0 10px;
+}
+
+.verisure_flat .vs-lock__icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	font-size: 15px;
+	color: var(--vs-state-text);
+	background: var(--vs-state-bg);
+	border-radius: 10px;
+}
+
+.verisure_flat .vs-lock__text {
+	flex: 1;
+	min-width: 0;
+}
+
+.verisure_flat .vs-lock .vs-value {
+	color: var(--vs-state-text);
+}
+
+/* Boutons d'action (serrure) : même style que les actions parcelTracking */
+.verisure_flat .vs-btn {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 46px;
+	height: 34px;
+	font-size: 14px;
+	color: var(--verisure-icon-text);
+	background: var(--verisure-inset);
+	border: 1px solid var(--verisure-border);
+	border-radius: 9px;
+	cursor: pointer;
+}
+
+.verisure_flat .vs-btn:hover {
+	border-color: var(--verisure-icon-text);
+}
+
+/* Icônes de la serrure : même bleu que les icônes des modes (prioritaire sur les styles du cœur / du thème) */
+div.eqLogic-widget.verisure_flat span.vs-btn,
+div.eqLogic-widget.verisure_flat span.vs-btn > i {
+	color: var(--verisure-icon-text) !important;
+}
+
+/* ---------- Modes ---------- */
+
+.verisure_flat .vs-modes-card {
+	height: 96px;
+	padding: 10px 12px;
+}
+
+.verisure_flat .vs-modes {
+	display: flex;
+	gap: 5px;
+	margin-top: 8px;
+}
+
+.verisure_flat .vs-mode {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	min-width: 0;
+	height: 50px;
+	font-size: 10.5px;
+	font-weight: 600;
+	color: var(--verisure-muted);
+	background: var(--verisure-inset);
+	border: 1px solid var(--verisure-border);
+	border-radius: 9px;
+	cursor: pointer;
+}
+
+.verisure_flat .vs-mode span {
+	max-width: 100%;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.verisure_flat .vs-mode i {
+	font-size: 15px;
+	color: var(--verisure-icon-text);
+}
+
+.verisure_flat .vs-mode:hover {
+	border-color: var(--verisure-icon-text);
+}
+
+/* Mode sélectionné : fond, bordure, icône et texte dans la couleur du mode */
+.verisure_flat .vs-mode.is-active,
+.verisure_flat .vs-mode.is-active:hover {
+	color: var(--vs-state-text);
+	background: var(--vs-state-bg);
+	border-color: var(--vs-state);
+}
+
+.verisure_flat .vs-mode.is-active i {
+	color: var(--vs-state-text);
+}
+
+/* ---------- Modules (type 2) ---------- */
+
+.verisure_flat .vs-modules-card {
+	padding: 10px 12px;
+}
+
+.verisure_flat .vs-modules {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+	margin-top: 8px;
+}
+
+.verisure_flat .vs-module {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	height: 46px;
+	padding: 0 8px;
+	background: var(--verisure-inset);
+	border: 1px solid var(--verisure-border);
+	border-radius: 10px;
+}
+
+.verisure_flat .vs-module__icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	font-size: 12px;
+	color: var(--verisure-icon-text);
+	background: var(--verisure-icon-bg);
+	border-radius: 8px;
+}
+
+.verisure_flat .vs-module__text {
+	flex: 1;
+	min-width: 0;
+}
+
+.verisure_flat .vs-module__name {
+	overflow: hidden;
+	font-size: 11px;
+	line-height: 13px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--verisure-muted);
+}
+
+.verisure_flat .vs-module__value {
+	overflow: hidden;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 17px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--verisure-text);
+}
+
+.verisure_flat .vs-module__value small {
+	margin-left: 3px;
+	font-size: 10.5px;
+	font-weight: 500;
+	color: var(--verisure-muted);
+}
+
+/* Module dans un état particulier (ouvert, allumé) : icône et texte dans la couleur de l'état */
+.verisure_flat .vs-module.is-ok .vs-module__icon,
+.verisure_flat .vs-module.is-warn .vs-module__icon {
+	color: var(--vs-state-text);
+	background: var(--vs-state-bg);
+}
+
+.verisure_flat .vs-module.is-ok .vs-module__value,
+.verisure_flat .vs-module.is-warn .vs-module__value {
+	color: var(--vs-state-text);
+}
+
+/* Prise pilotable : un clic sur l'interrupteur allume / éteint */
+.verisure_flat .vs-toggle {
+	position: relative;
+	flex: none;
+	width: 30px;
+	height: 17px;
+	background: var(--verisure-track);
+	border-radius: 9px;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+
+.verisure_flat .vs-toggle:hover {
+	filter: brightness(1.1);
+	box-shadow: 0 0 0 2px var(--verisure-icon-bg);
+}
+
+.verisure_flat .vs-toggle::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 13px;
+	height: 13px;
+	background: #ffffff;
+	border-radius: 50%;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+	transition: left 0.2s;
+}
+
+.verisure_flat .vs-module.is-ok .vs-toggle {
+	background: var(--verisure-ok);
+}
+
+.verisure_flat .vs-module.is-ok .vs-toggle::after {
+	left: 15px;
+}
+
+/* ---------- Derniers évènements : frise reprise de parcelTracking ---------- */
+
+.verisure_flat .vs-history-card {
+	height: 152px;
+	padding: 10px 12px;
+}
+
+/* Hauteur de 3 évènements exactement (2 x 38px + 30px), les suivants par défilement */
+.verisure_flat .vs-history {
+	height: 106px;
+	margin: 8px 0 0 0;
+	padding: 0;
+	overflow-y: auto;
+	list-style: none;
+}
+
+.verisure_flat .vs-history li {
+	display: flex;
+	gap: 10px;
+}
+
+.verisure_flat .vs-history__line {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	align-items: center;
+	width: 10px;
+}
+
+.verisure_flat .vs-history__dot {
+	width: 8px;
+	height: 8px;
+	margin-top: 4px;
+	background: var(--verisure-track);
+	border-radius: 50%;
+}
+
+.verisure_flat .vs-history li:first-child .vs-history__dot {
+	background: var(--vs-state);
+}
+
+.verisure_flat .vs-history__rail {
+	flex: 1;
+	width: 2px;
+	margin: 3px 0;
+	background: var(--verisure-track);
+}
+
+.verisure_flat .vs-history li:last-child .vs-history__rail {
+	visibility: hidden;
+}
+
+.verisure_flat .vs-history__text {
+	flex: 1;
+	min-width: 0;
+	padding-bottom: 8px;
+}
+
+.verisure_flat .vs-history__title {
+	overflow: hidden;
+	font-size: 12.5px;
+	font-weight: 600;
+	line-height: 16px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--verisure-text);
+}
+
+.verisure_flat .vs-history__info {
+	overflow: hidden;
+	font-size: 11px;
+	line-height: 14px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--verisure-muted);
+}
+
+/* ---------- Images : une tuile par détecteur photo, 3 par ligne ---------- */
+
+.verisure_flat .vs-images-card {
+	padding: 10px 12px;
+}
+
+.verisure_flat .vs-cams {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 6px;
+	margin-top: 8px;
+}
+
+.verisure_flat .vs-cam {
+	position: relative;
+	height: 74px;
+	overflow: hidden;
+	background: var(--verisure-cam-bg);
+	border: 1px solid var(--verisure-border);
+	border-radius: 10px;
+	cursor: pointer;
+}
+
+.verisure_flat .vs-cam:hover {
+	border-color: var(--verisure-icon-text);
+}
+
+/* Illustration du détecteur photo (boîtier, lentille, LED) */
+.verisure_flat .vs-cam__device {
+	position: absolute;
+	top: 10px;
+	left: 50%;
+	width: 30px;
+	height: 42px;
+	margin-left: -15px;
+	background: linear-gradient(160deg, #ffffff 0%, #dfe3e8 100%);
+	border-radius: 9px 9px 12px 12px;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.verisure_flat .vs-cam__device::before {
+	content: "";
+	position: absolute;
+	top: 8px;
+	left: 7px;
+	width: 16px;
+	height: 16px;
+	background: radial-gradient(circle at 35% 35%, #6f8aa8 0%, #1d2735 45%, #0b0f15 100%);
+	border-radius: 50%;
+	box-shadow: 0 0 0 2px #c9cfd7;
+}
+
+.verisure_flat .vs-cam__device::after {
+	content: "";
+	position: absolute;
+	bottom: 7px;
+	left: 13px;
+	width: 4px;
+	height: 4px;
+	background: #34d399;
+	border-radius: 50%;
+	box-shadow: 0 0 4px #34d399;
+}
+
+.verisure_flat .vs-cam__name {
+	position: absolute;
+	right: 8px;
+	bottom: 6px;
+	left: 8px;
+	overflow: hidden;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 14px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--verisure-text);
+}
+
+.verisure_flat .vs-cam__snap {
+	position: absolute;
+	top: 5px;
+	right: 5px;
+	display: grid;
+	place-items: center;
+	width: 22px;
+	height: 22px;
+	font-size: 10px;
+	color: #ffffff;
+	background: var(--verisure-icon);
+	border-radius: 50%;
+}

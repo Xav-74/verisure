@@ -1,252 +1,430 @@
-<div id="versiure_widget_flat_ID" class="eqLogic-widget eqLogic verisure_widget_flat verisure_widget_flat_#id# verisure" style="text-align:center; min-width:350px; max-width:350px; border:#border#; border-radius:#border-radius#; background-color:#background-color#; color:#color#; #style#;" data-eqType="#eqType#" data-translate-category="#translate_category#" data-category="#category#" data-tags="#tags#" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" data-version="dashboard">
-	
-	<div class="text-center widget-name" style="padding-left: 0px; margin-bottom: 0px;">
-		<span class="reportModeVisible">#name_display# <span class="object_name">#object_name#</span></span>
-		<a href="#eqLink#" class="reportModeHidden" style="color:var(--eqTitle-color)!important; margin-left: 20px;">#name_display# <span class="object_name">#object_name#</span></a>
-		<span class="cmd refresh pull-right cursor" data-cmd_id="#getstate_id#" onclick="jeedom.cmd.execute({id: #getstate_id#});">
-			<i class="fas fa-sync" style="color:var(--eqTitle-color)!important;"></i>
-		</span>
+<div class="eqLogic-widget eqLogic noResize verisure verisure_flat verisure_widget_#id#" style="min-width:385px !important; max-width:385px !important; border:#border#; color:#color#; #style#;" data-eqType="#eqType#" data-translate-category="#translate_category#" data-category="#category#" data-tags="#tags#" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" data-version="dashboard">
+
+	<!-- Barre de titre personnalisée : icône, nom, dernière mise à jour, réseau et rafraichissement -->
+	<div class="vs-header">
+		<span class="vs-logo"><i class="fas fa-shield-alt"></i></span>
+		<div class="vs-header__text">
+			<a href="#eqLink#" class="vs-header__name">#name_display# <span class="object_name">#object_name#</span></a>
+			<div class="vs-header__sub"><i class="far fa-clock"></i><span class="lastUpdate#id#">-</span></div>
+		</div>
+		<span class="vs-refresh vs-cmd cmd refresh" data-cmd_id="#getstate_id#" title="{{Rafraichir}}"><i class="fas fa-sync-alt"></i></span>
 	</div>
-	
-	<div class="container-fluid">
-		
-		<div class="col-xs-12" id="column" style="width: 344px">
-			<div class="col-xs-6" id="tile" style="width: 166px; height: 75px;">
-				<div class="col-xs-12 label" style="text-align: center;">{{Alarme}}</div>
-				<div class="col-xs-12 #state_history#" id="infos" style="height: 45px;" data-cmd_id="#state_id#"><i class="iconCmd#state_id#"></i></div>
-			</div>
-			<div class="col-xs-6" id="tile" style="width: 166px; height: 75px;">
-				<div class="col-xs-12 label" style="text-align: center;">{{Activation}}</div>
-				<div class="col-xs-12 #enable_history#" id="infos" data-cmd_id="#enable_id#"><i class="iconCmd#enable_id#"></i></div>
-			</div>
-        </div>
-		
-		<div class="col-xs-12" id="column" style="width: 344px">
-			<div class="col-xs-12" id="tile" style="width: 338px; height: 75px;">
-				<div class="col-xs-12 label" style="text-align: center;">{{Mode Alarme}}</div>
-				<div class="col-xs-12" id="infos"><span class="iconCmd#mode_id# iconCmd"></span></div>	
-			</div>
-		</div>
 
-		<div class="col-xs-12" id="column" style="width: 344px">
-			<div class="col-xs-12" id="tile" style="width: 338px;">
-				<div class="col-xs-12 label">{{Modules}}</div>
-				<div class="col-xs-12" id="devices">
-						<table class="table" id="devices_table"></table>
-				</div>
-			</div>
+	<!-- Bandeau alarme : état, mode et date du dernier changement -->
+	<div class="vs-card vs-hero hero#id#">
+		<div class="vs-ring">
+			<span class="vs-ring__icon"><i class="fas fa-shield-alt heroIcon#id#"></i></span>
 		</div>
-		
-		<div class="col-xs-12" id="column" style="width: 344px">
-			<div class="col-xs-12" id="tile" style="width: 338px; height: 80px;">
-				<div class="col-xs-12 label">{{Actions}}</div>
-				<div class="col-xs-12" id="actions">
-					<button class="btn cmd action verisure_btn" data-cmd_id="#armed_id#" title="{{Mode Total}}" onclick="jeedom.cmd.execute({id: #armed_id#});"><i class="fas fa-lock"></i></button>
-					<button class="btn cmd action verisure_btn" data-cmd_id="#released_id#" title="{{Désactivation}}" onclick="jeedom.cmd.execute({id: #released_id#});"><i class="fas fa-lock-open"></i></button>
-					<button class="btn cmd action verisure_btn" data-cmd_id="#armed_home_id#" title="{{Mode Partiel}}" onclick="jeedom.cmd.execute({id: #armed_home_id#});"><i class="fas fa-shield-alt"></i></button>
-					<!-- <button class="btn cmd action verisure_btn" data-cmd_id="#getstate_id#" title="{{Rafraichir}}" onclick="jeedom.cmd.execute({id: #getstate_id#});"><i class="fas fa-sync"></i></button> -->
-				</div>
-			</div>
+		<div class="vs-hero__info">
+			<div class="vs-hero__state heroState#id#">-</div>
+			<div class="vs-hero__mode heroMode#id#"></div>
+			<div class="vs-hero__since heroSince#id#"></div>
 		</div>
-
-		<div id="zone_image_#id#">
-			<div class="col-xs-12" id="column" style="width: 344px">
-				<div class="col-xs-12" id="tile" style="width: 338px;  height: 80px;">
-					<div class="col-xs-12 label">{{Images}}</div>
-					<div class="col-xs-12" id="images">
-						<div class="cmd cmd-widget col-xs-8" data-type="action" data-subtype="select" data-cmd_id="#getpictures_id#">
-							<select class="btn cmd selectCmd action form-control form-control-lg verisure_select" title="{{Demande Images}}">#getpictures_listValue#</select>
-							<script>
-								$('.cmd[data-cmd_id=#getpictures_id#] .selectCmd').on('change', function () {
-									if ($(this).value() != "") {
-										$('#md_modal').dialog({title: "{{Demande Images}}"});
-										$('#md_modal').load('index.php?v=d&plugin=verisure&modal=pictures.verisure&eqLogic_id='+'#id#'+'&device='+$(this).value()).dialog('open');
-									}  
-								});
-							</script>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-
 	</div>
-	
+
+	<!-- Modes : un clic active le mode -->
+	<div class="vs-card vs-modes-card">
+		<div class="vs-card__title"><i class="fas fa-sliders-h"></i>{{Modes}}</div>
+		<div class="vs-modes modes#id#">
+			<div class="vs-mode vs-cmd cmd" data-mode="total" data-cmd_id="#armed_id#" data-visible="#armed_visible#" title="{{Mode Total}}"><i class="fas fa-lock"></i><span>{{Total}}</span></div>
+			<div class="vs-mode vs-cmd cmd" data-mode="partial" data-cmd_id="#armed_home_id#" data-visible="#armed_home_visible#" title="{{Mode Partiel}}"><i class="fas fa-shield-alt"></i><span>{{Partiel}}</span></div>
+			<div class="vs-mode vs-cmd cmd" data-mode="off" data-cmd_id="#released_id#" data-visible="#released_visible#" title="{{Désactivation}}"><i class="fas fa-lock-open"></i><span>{{Off}}</span></div>
+		</div>
+	</div>
+
+	<!-- Modules : températures, ouvrants, prises pilotables (un clic sur une prise l'allume / l'éteint) -->
+	<div class="vs-card vs-modules-card modulesCard#id#">
+		<div class="vs-card__title"><i class="fas fa-th-large"></i>{{Modules}}
+			<span class="vs-card__aside"><b class="modulesCount#id#">-</b> {{modules}}</span>
+		</div>
+		<div class="vs-modules modules#id#"></div>
+	</div>
+
+	<!-- Derniers évènements (commande lastEvents) -->
+	<div class="vs-card vs-history-card historyCard#id#">
+		<div class="vs-card__title"><i class="fas fa-list-ul"></i>{{Derniers évènements}}
+			<span class="vs-card__aside historyCount#id#"></span>
+		</div>
+		<ol class="vs-history history#id#"></ol>
+	</div>
+
+	<!-- Images : une tuile par détecteur photo, un clic demande une image -->
+	<div class="vs-card vs-images-card imagesCard#id#">
+		<div class="vs-card__title"><i class="fas fa-camera"></i>{{Images}}
+			<span class="vs-card__aside"><b class="camsCount#id#">-</b> <span class="camsLabel#id#">{{détecteurs photo}}</span></span>
+		</div>
+		<div class="vs-cams cams#id#"></div>
+	</div>
+
+	#divGraphInfo#
+
 	<script>
-        
-      	//----- Theme colors
-		function setTheme#id#() {
-			var link = document.createElement('link');
-			link.type = 'text/css';
-			link.rel = 'stylesheet';
-			
-			if ($('body').attr('data-theme').endsWith('Dark')) {
-				link.href = 'plugins/verisure/core/template/dashboard/verisure_dashboard_style_dark.css';
-			}
-			else if ($('body').attr('data-theme').endsWith('Light')) {
-				link.href = 'plugins/verisure/core/template/dashboard/verisure_dashboard_style_light.css';
-			}
-			document.head.appendChild(link);
+		var widget#id# = $('.verisure_widget_#id#');
+
+		//----- Données fournies par toHtml
+		var modeLabels#id# = #modeLabels_json#;				// libellé traduit de la commande mode -> clé (off, total, night, day, partial, ext, total+ext...)
+		var pictureDevices#id# = #pictureDevices_json#;		// détecteurs photo : [{id, name}]
+		var modules#id# = #modules_json#;					// modules : [{type: climate|door|plug, name, ...}]
+		var data#id# = { mode: '', modeDate: '#mode_valueDate#', armDate: '', enable: '#enable#' };
+
+		// Identifiants des commandes optionnelles ('' si la commande n'existe pas)
+		var cmds#id# = { lastUpdate: #lastUpdate_id#, lastEvents: #lastEvents_id#, network: #networkstate_id#, lock: #connectedLockState_id# };
+
+
+		//----- Helpers
+		// Valeur exploitable d'une commande ('', 'NA', null -> '')
+		function cleanValue#id#(value) {
+			value = (value == null) ? '' : String(value).trim();
+			if ( value == '' || value == 'NA' || value == 'null' )  { return ''; }
+			return value;
 		}
 
-		//----- Events
-		$('body').on('changeThemeEvent', function (event,theme) {
+		function setText#id#(selector, text) {
+			widget#id#.find(selector).text((text === '' || text == null) ? '-' : text);
+		}
+
+		// Date "2026-12-13 18:42:05" -> "13/12 à 18:42"
+		function formatDate#id#(value) {
+			value = cleanValue#id#(value);
+			var match = value.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+			if ( !match )  { return value; }
+			return match[3] + '/' + match[2] + " {{à}} " + match[4] + ':' + match[5];
+		}
+
+		// Dernière mise à jour "13/12/2026 21:02:16" -> "Mis à jour le 13/12/2026 à 21:02"
+		function formatUpdate#id#(value) {
+			value = cleanValue#id#(value);
+			var match = value.match(/^(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2})/);
+			if ( !match )  { return value; }
+			return "{{Mis à jour le}} " + match[1] + " {{à}} " + match[2];
+		}
+
+		// Nombre au format local (26.2 -> 26,2 en français), '' si non numérique
+		function formatNumber#id#(value) {
+			var number = parseFloat(cleanValue#id#(value).replace(',', '.'));
+			if ( isNaN(number) )  { return ''; }
+			return number.toLocaleString(undefined, { maximumFractionDigits: 1 });
+		}
+
+		// Commande existante ? (toHtml remplace les commandes absentes par '')
+		function isCmd#id#(cmdId) {
+			cmdId = (cmdId == null) ? '' : String(cmdId).trim();
+			return cmdId !== '' && cmdId !== "''";
+		}
+
+		// Classe d'état sur un élément (is-ok / is-warn / is-alert / is-neutral)
+		function setState#id#(element, state) {
+			element.removeClass('is-ok is-warn is-alert is-neutral').addClass('is-' + state);
+		}
+
+
+		//----- Mode de l'alarme : clé, couleur, icône
+		var modeIcons#id# = { off: 'lock-open', total: 'lock', night: 'moon', day: 'sun', partial: 'shield-alt', ext: 'home' };
+
+		function parseMode#id#(label) {
+			var key = modeLabels#id#[label];
+			if ( key == null )  {		// libellé inconnu (erreur, nouvelle valeur...) : on se base sur l'état d'activation
+				return { known: false, base: (data#id#.enable == '1') ? '' : 'off', ext: false };
+			}
+			var parts = key.split('+');
+			return { known: true, base: parts[0], ext: (parts.length > 1) };
+		}
+
+		function updateMode#id#() {
+			var label = cleanValue#id#(data#id#.mode);
+			var mode = parseMode#id#(label);
+			var isOff = (mode.base == 'off');
+			var state = isOff ? 'alert' : (mode.base == 'total' ? 'ok' : (mode.base == '' ? 'neutral' : 'warn'));
+
+			// Bandeau, frise : couleur du mode
+			setState#id#(widget#id#.find('.hero#id#, .historyCard#id#'), state);
+			widget#id#.find('.heroIcon#id#').attr('class', 'fas fa-' + (modeIcons#id#[mode.base] || 'shield-alt') + ' heroIcon#id#');
+			setText#id#('.heroState#id#', isOff ? "{{Désactivée}}" : (mode.base == '' && label == '' ? '' : "{{Activée}}"));
+			widget#id#.find('.heroMode#id#').text(isOff || label == '' ? '' : "{{Mode}} " + label);
+			// "depuis le" : date du dernier changement de mode dans les derniers évènements, sinon date de la commande mode
+			var since = formatDate#id#(data#id#.armDate != '' ? data#id#.armDate : data#id#.modeDate);
+			widget#id#.find('.heroSince#id#').text(since == '' ? '' : "{{depuis le}} " + since);
+
+			// Boutons : mode de base + Extérieur si combiné (ex. Total + Ext)
+			widget#id#.find('.vs-mode').each(function () {
+				var key = $(this).data('mode');
+				var active = (key == mode.base) || (key == 'ext' && mode.ext);
+				$(this).toggleClass('is-active', active);
+				setState#id#($(this), key == 'off' ? 'alert' : (key == 'total' ? 'ok' : 'warn'));
+			});
+		}
+
+		//----- Modules : construction des tuiles puis mise à jour par commande
+		var moduleIcons#id# = { climate: 'thermometer-half', door: 'door-closed', plug: 'plug' };
+
+		function buildModules#id#() {
+			var list = widget#id#.find('.modules#id#').empty();
+			$.each(modules#id#, function (index, module) {
+				var tile = $('<div class="vs-module"><span class="vs-module__icon"><i class="fas"></i></span><div class="vs-module__text"><div class="vs-module__name"></div><div class="vs-module__value">-</div></div></div>');
+				tile.addClass('module#id#-' + index).attr('title', module.name);
+				tile.find('.vs-module__name').text(module.name);
+				tile.find('.vs-module__icon i').addClass('fa-' + moduleIcons#id#[module.type]);
+				if ( module.type == 'plug' )  {
+					var toggle = $('<span class="vs-toggle cmd" title="{{Allumer / éteindre}}"></span>');
+					tile.addClass('vs-module--plug').append(toggle);
+					toggle.on('click', function () {
+						var cmdId = (cleanValue#id#(module.state) == '1') ? module.off_id : module.on_id;
+						if ( isCmd#id#(cmdId) )  { jeedom.cmd.execute({id: cmdId}); }
+					});
+				}
+				list.append(tile);
+				updateModule#id#(index);
+			});
+			setText#id#('.modulesCount#id#', modules#id#.length);
+		}
+
+		function updateModule#id#(index) {
+			var module = modules#id#[index];
+			var tile = widget#id#.find('.module#id#-' + index);
+			var value = tile.find('.vs-module__value');
+			var state = cleanValue#id#(module.state);
+
+			if ( module.type == 'climate' )  {
+				var temp = formatNumber#id#(module.temp);
+				var hum = formatNumber#id#(module.hum);
+				value.text(temp == '' ? '-' : temp + ' °C');
+				if ( hum != '' )  { value.append($('<small>').text(hum + ' %')); }
+				return;
+			}
+			if ( module.type == 'door' )  {
+				setState#id#(tile, state == '1' ? 'warn' : 'neutral');
+				tile.find('.vs-module__icon i').attr('class', 'fas fa-' + (state == '1' ? 'door-open' : 'door-closed'));
+				value.text(state == '' ? '-' : (state == '1' ? "{{Ouverte}}" : "{{Fermée}}"));
+				return;
+			}
+			if ( module.type == 'plug' )  {
+				setState#id#(tile, state == '1' ? 'ok' : 'neutral');
+				tile.find('.vs-toggle').attr('data-cmd_id', state == '1' ? module.off_id : module.on_id);
+				value.text(state == '' ? '-' : (state == '1' ? "{{Allumée}}" : "{{Éteinte}}"));
+			}
+		}
+
+		// Abonnement aux commandes des modules (plusieurs modules peuvent dépendre d'une même commande)
+		function bindModules#id#() {
+			var bindings = {};
+			$.each(modules#id#, function (index, module) {
+				var fields = (module.type == 'climate') ? { temp_id: 'temp', hum_id: 'hum' } : { state_id: 'state' };
+				$.each(fields, function (idField, valueField) {
+					var cmdId = module[idField];
+					if ( !isCmd#id#(cmdId) )  { return; }
+					bindings[cmdId] = bindings[cmdId] || [];
+					bindings[cmdId].push({ index: index, field: valueField });
+				});
+			});
+			$.each(bindings, function (cmdId, targets) {
+				jeedom.cmd.update[cmdId] = function(_options) {
+					$.each(targets, function (i, target) {
+						modules#id#[target.index][target.field] = _options.display_value;
+						updateModule#id#(target.index);
+					});
+				}
+			});
+		}
+
+		//----- Derniers évènements : [{date, title, user}], le plus récent en premier
+		function updateHistory#id#(value) {
+			var events = [];
+			try {
+				var raw = cleanValue#id#(value);
+				if ( raw != '' )  { events = JSON.parse(raw); }
+			} catch (e) {}
+			if ( !Array.isArray(events) )  { events = []; }
+
+			var list = widget#id#.find('.history#id#').empty();
+			$.each(events, function (index, event) {
+				var info = [ formatDate#id#(event.date || ''), (event.user || '').trim() ].filter(Boolean).join(' · ');
+				var item = $('<li><span class="vs-history__line"><span class="vs-history__dot"></span><span class="vs-history__rail"></span></span><div class="vs-history__text"><div class="vs-history__title"></div><div class="vs-history__info"></div></div></li>');
+				item.find('.vs-history__title').text(event.title || '-').attr('title', event.title || '');
+				item.find('.vs-history__info').text(info).attr('title', info);
+				list.append(item);
+			});
+			if ( events.length == 0 )  {
+				list.append($('<li class="vs-empty"></li>').text("{{Aucun évènement pour le moment}}"));
+			}
+
+			// Date du dernier changement de mode (activation / désactivation) pour le bandeau
+			var lastArm = events.find(function (event) { return event.arm === true; });
+			data#id#.armDate = lastArm ? (lastArm.date || '') : '';
+			updateMode#id#();
+			data#id#.eventsCount = events.length;
+			list.scrollTop(0);
+			updateHistoryCount#id#();
+		}
+
+
+		// Compteur "x / n" : x = rang du premier évènement visible dans la liste (suit le défilement)
+		function updateHistoryCount#id#() {
+			var count = data#id#.eventsCount || 0;
+			var list = widget#id#.find('.history#id#');
+			var first = 0;
+			if ( count > 0 )  {
+				var items = list.children('li');
+				var top = list.scrollTop();
+				first = 1;
+				items.each(function (index) {
+					if ( this.offsetTop - items[0].offsetTop + $(this).outerHeight() / 2 <= top )  { first = index + 2; }
+				});
+				first = Math.min(first, count);
+			}
+			widget#id#.find('.historyCount#id#').empty().append($('<b>').text(first), ' / ' + count);
+		}
+
+		widget#id#.find('.history#id#').on('scroll', function () {
+			updateHistoryCount#id#();
+		});
+
+
+		//----- Images : une tuile par détecteur photo, un clic ouvre la demande d'image
+		function buildImages#id#() {
+			var list = widget#id#.find('.cams#id#').empty();
+			$.each(pictureDevices#id#, function (index, device) {
+				var tile = $('<div class="vs-cam"><span class="vs-cam__device"></span><span class="vs-cam__snap"><i class="fas fa-camera"></i></span><span class="vs-cam__name"></span></div>');
+				tile.attr('title', "{{Demande Images}} : " + device.name);
+				tile.find('.vs-cam__name').text(device.name);
+				tile.on('click', function () {
+					$('#md_modal').dialog({title: "{{Demande Images}}"});
+					$('#md_modal').load('index.php?v=d&plugin=verisure&modal=pictures.verisure&eqLogic_id=' + '#id#' + '&device=' + device.id).dialog('open');
+				});
+				list.append(tile);
+			});
+			setText#id#('.camsCount#id#', pictureDevices#id#.length);
+			widget#id#.find('.camsLabel#id#').text(pictureDevices#id#.length > 1 ? "{{détecteurs photo}}" : "{{détecteur photo}}");
+		}
+
+
+		//----- Visibilité des blocs et hauteur exacte du widget (toutes les hauteurs sont fixes, cf. verisure_dashboard_style_common.css)
+		function rowsHeight#id#(count, perRow, tileHeight) {
+			var rows = Math.ceil(count / perRow);
+			return rows == 0 ? 0 : 46 + rows * tileHeight + (rows - 1) * 6;		// 46 = marges (2 x 10) + titre (16) + espace (8) + bordures (2)
+		}
+
+		function updateLayout#id#() {
+			var blocks = [40, 104, 96, 152];		// en-tête, bandeau alarme, modes, derniers évènements
+
+			// Modes : boutons masqués si la commande n'existe pas ou n'est pas visible
+			widget#id#.find('.vs-mode').each(function () {
+				var visible = (isCmd#id#($(this).data('cmd_id')) && String($(this).data('visible')) != '0');
+				$(this).toggle(visible);
+			});
+
+			// Modules
+			var modulesHeight = rowsHeight#id#(modules#id#.length, 2, 46);
+			widget#id#.find('.modulesCard#id#').toggle(modulesHeight > 0);
+			if ( modulesHeight > 0 )  { blocks.push(modulesHeight); }
+
+			// Images : masquées si la commande n'est pas visible ou sans détecteur photo
+			var imagesHeight = ('#getpictures_visible#' == '1') ? rowsHeight#id#(pictureDevices#id#.length, 3, 74) : 0;
+			widget#id#.find('.imagesCard#id#').toggle(imagesHeight > 0);
+			if ( imagesHeight > 0 )  { blocks.push(imagesHeight); }
+
+			var height = 26 + blocks.reduce(function (sum, value) { return sum + value; }, 0) + (blocks.length - 1) * 8;		// 26 = marges (2 x 12) + bordure (2 x 1)
+			widget#id#.css('min-height', height);
+			widget#id#.css('max-height', height);
+		}
+
+
+		//----- Actions (modes, serrure, rafraichir)
+		// Mécanisme natif : jeedom.cmd.execute retrouve le widget via l'élément .cmd[data-cmd_id] cliqué
+		// et fait tourner l'icône .cmd.refresh (classe spinning) jusqu'à la fin de l'action
+		widget#id#.on('click', '.vs-cmd', function () {
+			var cmdId = $(this).data('cmd_id');
+			if ( isCmd#id#(cmdId) )  { jeedom.cmd.execute({id: cmdId}); }
+		});
+
+
+		//----- Theme colors
+		// Charge (ou remplace) une feuille de style : un seul <link> par fichier, même avec plusieurs widgets / changements de thème
+		function loadCss#id#(key, href) {
+			href += '?v=#css_version#';		// version des CSS (cf. toHtml) : évite une ancienne feuille en cache après une mise à jour
+			var link = document.querySelector('link[data-verisure-css="' + key + '"]');
+			if ( !link )  {
+				link = document.createElement('link');
+				link.rel = 'stylesheet';
+				link.setAttribute('data-verisure-css', key);
+				document.head.appendChild(link);
+			}
+			if ( link.getAttribute('href') != href )  {
+				link.href = href;
+			}
+		}
+
+		function setTheme#id#() {
+			var css = $('body').attr('data-theme').endsWith('Dark') ? 'dark' : 'light';
+			loadCss#id#('dashboard_common', 'plugins/verisure/core/template/dashboard/verisure_dashboard_style_common.css');
+			loadCss#id#('dashboard_theme', 'plugins/verisure/core/template/dashboard/verisure_dashboard_style_' + css + '.css');
+		}
+
+		$('body').on('changeThemeEvent', function (event, theme) {
+			if ( $('.verisure_widget_#id#').length == 0 )  { return; }
 			setTheme#id#();
 		});
 
-		//----- Initialization
-		function timedSetTheme#id#(occurence = 0){
-			if ($('.verisure_widget_flat_#id#').length == 0) {
+		function timedSetTheme#id#(occurence = 0) {
+			if ( $('.verisure_widget_#id#').length == 0 )  {
 				return;
 			}
 			if ( $('body')[0].hasAttribute('data-theme') != true )  {
 				occurence++;
-				if (occurence > 40){
+				if ( occurence > 40 )  {
 					return;
 				}
 				setTimeout( () => { timedSetTheme#id#(occurence); }, 500 );
 				return;
 			}
 			setTheme#id#();
-			updateDisplayDashboard#id#();
 		}
-		
+
+
+		//----- Dashboard display update
+
+		//----- Mode et activation
+		jeedom.cmd.update['#mode_id#'] = function(_options) {
+			data#id#.mode = _options.display_value;
+			if ( _options.valueDate )  { data#id#.modeDate = _options.valueDate; }
+			updateMode#id#();
+		}
+
+		jeedom.cmd.update['#enable_id#'] = function(_options) {
+			data#id#.enable = cleanValue#id#(_options.display_value);
+			updateMode#id#();
+		}
+
+		//----- Dernière mise à jour
+		if ( isCmd#id#(cmds#id#.lastUpdate) )  {
+			jeedom.cmd.update[cmds#id#.lastUpdate] = function(_options) {
+				setText#id#('.lastUpdate#id#', formatUpdate#id#(_options.display_value));
+			}
+		}
+		setText#id#('.lastUpdate#id#', formatUpdate#id#(#lastUpdate_js#));
+
+		//----- Derniers évènements
+		if ( isCmd#id#(cmds#id#.lastEvents) )  {
+			jeedom.cmd.update[cmds#id#.lastEvents] = function(_options) {
+				updateHistory#id#(_options.display_value);
+			}
+		}
+		updateHistory#id#(#lastEvents_js#);
+
+		//----- Modules
+		buildModules#id#();
+		bindModules#id#();
+
+		//----- Initialisation
+		buildImages#id#();
+		updateLayout#id#();
+		jeedom.cmd.update['#mode_id#']({display_value: #mode_js#});
+
 		if ( $('body')[0].hasAttribute('data-theme') == true )  {
 			setTheme#id#();
-			updateDisplayDashboard#id#();
 		}
 		else  {
 			timedSetTheme#id#(0);
 		}
-		
-		//----- Optional parameters
-		var nbsp = #nb_climate# + #nb_doorsensor# + #nb_device#;
-		
-		if ( #getpictures_visible# == 1)  {
-			$('.verisure_widget_flat_#id#').css('min-height', 428 + nbsp * 20);
-			$('.verisure_widget_flat_#id#').css('max-height', 428 + nbsp * 20);
-		}		
-		else if ( #getpictures_visible# == 0)  {
-			$('#zone_image_#id#').hide();
-			$('.verisure_widget_flat_#id#').css('min-height', 428 + nbsp * 20 - 86);
-			$('.verisure_widget_flat_#id#').css('max-height', 428 + nbsp * 20 - 86);
-		}
-		
-		//----- Devices display
-		$.ajax({
-			type: "POST",
-			url: "plugins/verisure/core/ajax/verisure.ajax.php",
-			data: {
-				action: "getJSON",
-			},
-			dataType: 'json',
-				error: function (request, status, error) {
-				handleAjaxError(request, status, error);
-			},
-			success: function (data) { 		
-				
-				var json = JSON.parse(data.result);
-				$('#devices_table').empty();
-				
-				$.each(json.climateDevice, function (key, val) {
-					var fullName = "{{Température}}" + " " + val.device.area;
-					var name = fullName.length > 31 ? fullName.substring(0, 28) + "..." : fullName;
-					var temp = val.temperatureValue+" °C";
-					if ( val.humidityValue != null ) { temp = temp+" ("+val.humidityValue+" %)"; }
-					
-					var tdName  = $('<td class="col-10 text-left" style="font-size: 12px !important; height: 20px !important">').text(name);
-    				if (fullName.length > 31) {
-						tdName .attr('title', fullName);
-					}
-					$('<tr class="row text-center">').append(
-						tdName,
-						$('<td class="col-2" style="font-size: 12px !important; height: 20px !important">').text(temp),
-					).appendTo("#devices_table");                    
-				});
-
-				var doorWindowConfig = #doorWindowDevices_json#;
-				var deviceNames = {};
-				doorWindowConfig.forEach(function(device) {
-					deviceNames[device.id] = device.name;
-				});
-				
-				$.each(json.doorWindowDevice, function (key, val) {
-					var deviceLabel = val.device.deviceLabel;
-					var fullName = "{{Capteur}}" + " " + deviceNames[deviceLabel];
-					var name = fullName.length > 31 ? fullName.substring(0, 28) + "..." : fullName;
-					//var name = "Capteur "+val.area;
-					var icon = "";
-					if (val.state == "OPEN") {
-						icon = '<i class="icon_red jeedomapp-lock-ouvert"></i>';
-					}
-					if (val.state == "CLOSE") {
-						icon = '<i class="icon_green jeedomapp-lock-ferme"></i>';
-					}
-					
-					var tdName  = $('<td class="col-10 text-left" style="font-size: 12px !important; height: 20px !important">').text(name);
-    				if (fullName.length > 31) {
-						tdName .attr('title', fullName);
-					}
-					$('<tr class="row text-center">').append(
-						tdName,
-						$('<td class="col-2" style="height: 20px !important">').html(icon).attr("title", val.state),
-					).appendTo("#devices_table");                    
-				});
-				
-				$.each(json.smartPlugDevice, function (key, val) {
-					var fullName = "Smartplug "+val.device.area;
-					var name = fullName.length > 31 ? fullName.substring(0, 28) + "..." : fullName;
-					var icon = "";
-					if (val.currentState == "OFF") {
-						icon = '<i class="icon_red jeedomapp-prise"></i>';
-					}
-					if (val.currentState == "ON") {
-						icon = '<i class="icon_green jeedomapp-prise"></i>';
-					}
-					
-					var tdName  = $('<td class="col-10 text-left" style="font-size: 12px !important; height: 20px !important">').text(name);
-    				if (fullName.length > 31) {
-						tdName .attr('title', fullName);
-					}
-					$('<tr class="row text-center">').append(
-						tdName,
-						$('<td class="col-2" style="height: 20px !important">').html(icon).attr("title", val.currentState),
-					).appendTo("#devices_table");                       
-				});
-			}
-		});
-		
-		//----- Dashboard display update
-		function updateDisplayDashboard#id#()  {
-
-			jeedom.cmd.update['#enable_id#'] = function(_options) {
-				if ( _options.display_value == 0)  {
-					$('.iconCmd#enable_id#').empty().append('<i class="fa-2x icon_red jeedomapp-lock-ouvert"></i>');
-				}
-				if ( _options.display_value == 1)  {
-					$('.iconCmd#enable_id#').empty().append('<i class="fa-2x icon_green jeedomapp-lock-ferme"></i>');
-				}
-			}
-			jeedom.cmd.update['#enable_id#']({display_value:'#enable#'});
-			
-		
-			jeedom.cmd.update['#state_id#'] = function(_options) {
-				if ( _options.display_value == 0)  {
-				$('.iconCmd#state_id#').empty().append('<i class="fa-2x icon_green jeedomapp-done"></i>');
-				}
-				if ( _options.display_value == 1)  {
-				$('.iconCmd#state_id#').empty().append('<i class="fa-2x icon_red jeedomapp-alerte2"></i>');
-				}
-			}
-			jeedom.cmd.update['#state_id#']({display_value:'#state#'});
-			
-		
-			jeedom.cmd.update['#mode_id#'] = function(_options) {
-				$('.iconCmd#mode_id#').empty().append('<span>'+_options.display_value+'</span>');
-			}
-			jeedom.cmd.update['#mode_id#']({display_value:'#mode#'});
-		}
-      
 	</script>
-	
+
 </div>
