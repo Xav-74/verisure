@@ -762,8 +762,6 @@ class verisure extends eqLogic {
 			$response_getClimatesInformation = json_decode($result_getClimatesInformation[1], true);
 			$result_getDoorWindowsInformation = $MyAlarm->getDoorWindowsInformation();
 			$response_getDoorWindowsInformation = json_decode($result_getDoorWindowsInformation[1], true);
-			$result_getCamerasInformation = $MyAlarm->getCamerasInformation();
-			$response_getCamerasInformation = json_decode($result_getCamerasInformation[1], true);
 			$result_getSmartplugsInformation = $MyAlarm->getSmartplugsInformation();
 			$response_getSmartplugsInformation = json_decode($result_getSmartplugsInformation[1], true);
 
@@ -774,29 +772,23 @@ class verisure extends eqLogic {
 				$this->UpdateLastEvents($response_getReportAlarm['data']['installation']['eventLog']['pagedList'], 'EventLog');
 			}
 
-			if ( $result_getClimatesInformation[0] == 200 && $result_getDoorWindowsInformation[0] == 200 && $result_getCamerasInformation[0] == 200 && $result_getSmartplugsInformation[0] == 200)  {
+			// Etat des modules (températures, ouvrants, prises) : transmis directement à SetDeviceAttribute()
+			$tab_device = null;
+			if ( $result_getClimatesInformation[0] == 200 && $result_getDoorWindowsInformation[0] == 200 && $result_getSmartplugsInformation[0] == 200)  {
 				$tab_device = array();
-				$tab_device['lastModified'] = date("Y-m-d H:i:s");
-				$tab_device['climateDevice'] = $response_getClimatesInformation['data']['installation']['climates'];
-				$tab_device['doorWindowDevice'] = $response_getDoorWindowsInformation['data']['installation']['doorWindows'];
-				$tab_device['cameraDevice'] = $response_getCamerasInformation['data']['installation']['cameras'];
-				$tab_device['smartPlugDevice'] = $response_getSmartplugsInformation['data']['installation']['smartplugs'];
-								
-				$filename = __PLGBASE__.'/data/'.'stateDevices.json';
-				if (file_put_contents($filename, json_encode($tab_device), LOCK_EX)) {
-					log::add('verisure', 'debug', '│ JSON file successfully saved to '. $filename);
-				}
-				else {
-					log::add('verisure', 'debug', '│ JSON file not saved!');
-				}		
+				$tab_device['climateDevice'] = $response_getClimatesInformation['data']['installation']['climates'] ?? array();
+				$tab_device['doorWindowDevice'] = $response_getDoorWindowsInformation['data']['installation']['doorWindows'] ?? array();
+				$tab_device['smartPlugDevice'] = $response_getSmartplugsInformation['data']['installation']['smartplugs'] ?? array();
 			}
 			else  {
-				log::add('verisure', 'debug', '│ JSON file not updated!!');
+				log::add('verisure', 'debug', '│ Devices status not updated!');
 			}
 
 			if ( $result_getStateAlarm[0] == 200 && $response_getStateAlarm['data']['installation']['armState']['statusType'] != "" )  {
 				$res = $response_getStateAlarm['data']['installation']['armState']['statusType'];
-				$this->SetDeviceAttribute();
+				if ( is_array($tab_device) )  {
+					$this->SetDeviceAttribute($tab_device);
+				}
 				$this->checkAndUpdateCmd('lastUpdate', date('d/m/Y H:i:s'));
 				log::add('verisure', 'debug', '└───────── Status updated successfully ─────────');
 			}
@@ -1394,19 +1386,11 @@ class verisure extends eqLogic {
 		return $result;
 	}
 	
-	public function SetDeviceAttribute()	{	//Type 2
+	public function SetDeviceAttribute($data)	{	//Type 2 : $data = état des modules renvoyé par l'API (climateDevice, doorWindowDevice, smartPlugDevice)
 		
-		$filename = __PLGBASE__.'/data/'.'stateDevices.json';
-		if ( file_exists($filename) === false ) {
-			log::add('verisure', 'debug', '│ File stateDevices.json not found');
+		foreach (array('climateDevice', 'doorWindowDevice', 'smartPlugDevice') as $deviceType)  {
+			if ( !isset($data[$deviceType]) || !is_array($data[$deviceType]) )  { $data[$deviceType] = array(); }
 		}
-		
-		$content = file_get_contents($filename);
-        if (!is_json($content)) {
-            log::add('verisure', 'debug', '│ JSON file is corrupted');
-        }
-
-        $data = json_decode($content, true);
         
 		foreach ($data['climateDevice'] as $climateDevice)  {
 			$device_label = $climateDevice['device']['deviceLabel'];

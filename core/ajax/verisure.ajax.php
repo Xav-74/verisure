@@ -26,11 +26,6 @@ try {
     
     ajax::init();
 
-	if (init('action') == 'getJSON') {
-		$result = file_get_contents( dirname(__FILE__).'/../../data/stateDevices.json');
-		ajax::success($result);
-	} 
-
 	if (!isConnect('admin')) {
         throw new Exception(__('401 - Accès non autorisé', __FILE__));
     }

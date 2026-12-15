@@ -32,6 +32,13 @@ function verisure_update() {
         $eqLogic->save();
         log::add('verisure', 'debug', 'Verisure plugin commands successfully updated for the equipment '. $eqLogic->getHumanName());
     }
+
+    // Suppression de l'ancien fichier d'état des modules (type 2), remplacé par les commandes
+    $filename = dirname(__FILE__) . '/../data/stateDevices.json';
+    if (file_exists($filename)) {
+        unlink($filename);
+        log::add('verisure', 'debug', 'Remove old file data/stateDevices.json');
+    }
 	message::add('verisure', __('Merci pour la mise à jour du plugin Verisure. Consultez les notes de version avant utilisation et n\'hésitez pas à laisser un avis sur le Market Jeedom !', __FILE__));
 	
  }
