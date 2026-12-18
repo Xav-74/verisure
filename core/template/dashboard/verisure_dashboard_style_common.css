@@ -138,11 +138,13 @@
 /* Le bouton porte les classes natives "cmd refresh" (rotation de l'icône pendant les actions, gérée par Jeedom) :
    on neutralise les styles du cœur prévus pour la petite icône de la barre de titre standard */
 div.eqLogic-widget.verisure_flat span.vs-refresh.cmd.refresh {
+	position: static !important;		/* mobile : le cœur le place en absolu (right: 0) */
 	margin: 0 !important;
 }
 
 div.eqLogic-widget.verisure_flat span.vs-refresh.cmd.refresh > i,
 div.eqLogic-widget.verisure_flat span.vs-refresh.cmd.refresh > i:hover {
+	margin: 0 !important;				/* mobile : le cœur ajoute margin-top: 6px */
 	font-size: 13px !important;
 	color: #ffffff !important;
 }
@@ -731,4 +733,162 @@ div.eqLogic-widget.verisure_flat span.vs-btn > i {
 	color: #ffffff;
 	background: var(--verisure-icon);
 	border-radius: 50%;
+}
+
+/* ======================================================================
+   Widget mobile (templates core/template/mobile) : même style, en compact
+   Largeur fixée par Jeedom (demi-écran sur téléphone, ~170 à 190px), hauteur libre
+   ====================================================================== */
+
+/* Le CSS mobile du cœur impose border: none et font-size: 14px (!important) sur .eqLogic.eqLogic-widget */
+div.eqLogic-widget.verisure_flat.verisure_mobile {
+	gap: 6px;
+	padding: 8px !important;
+	border: 1px solid var(--verisure-border) !important;
+	border-radius: 14px !important;
+	font-size: 12px !important;
+	text-align: left !important;
+}
+
+.verisure_mobile .vs-card {
+	border-radius: 10px;
+}
+
+/* En-tête */
+.verisure_mobile .vs-header {
+	gap: 6px;
+	height: 26px;
+	padding: 0;
+}
+
+.verisure_mobile .vs-logo {
+	width: 16px;
+	height: 16px;
+	font-size: 15px;
+}
+
+.verisure_mobile .vs-header__name {
+	font-size: 12.5px;
+	line-height: 15px;
+}
+
+.verisure_mobile .vs-header__sub {
+	font-size: 9.5px;
+	line-height: 11px;
+}
+
+.verisure_mobile .vs-header__sub i {
+	margin-right: 3px;
+}
+
+/* Qualité du réseau : barres seules, sans bouton */
+.verisure_mobile .vs-network {
+	width: auto;
+	height: auto;
+	background: none;
+}
+
+.verisure_mobile .vs-signal {
+	gap: 1.5px;
+	height: 10px;
+}
+
+.verisure_mobile .vs-signal b {
+	width: 2.5px;
+}
+
+.verisure_mobile .vs-signal b:nth-child(1) { height: 2.5px; }
+.verisure_mobile .vs-signal b:nth-child(2) { height: 4.5px; }
+.verisure_mobile .vs-signal b:nth-child(3) { height: 6.5px; }
+.verisure_mobile .vs-signal b:nth-child(4) { height: 8.5px; }
+.verisure_mobile .vs-signal b:nth-child(5) { height: 10px; }
+
+.verisure_mobile .vs-refresh {
+	width: 24px;
+	height: 24px;
+}
+
+div.eqLogic-widget.verisure_flat.verisure_mobile span.vs-refresh.cmd.refresh > i,
+div.eqLogic-widget.verisure_flat.verisure_mobile span.vs-refresh.cmd.refresh > i:hover {
+	font-size: 10px !important;
+}
+
+/* Bandeau alarme */
+.verisure_mobile .vs-hero {
+	gap: 7px;
+	height: 70px;
+	padding: 0 7px;
+}
+
+.verisure_mobile .vs-ring {
+	width: 46px;
+	height: 46px;
+	border-width: 4px;
+	box-shadow: 0 0 12px 2px color-mix(in srgb, var(--vs-state) 45%, transparent);
+}
+
+.verisure_mobile .vs-ring__icon {
+	inset: 4px;
+	font-size: 14px;
+}
+
+.verisure_mobile .vs-hero__state {
+	font-size: 15px;
+	line-height: 18px;
+}
+
+.verisure_mobile .vs-hero__mode {
+	font-size: 11px;
+	line-height: 14px;
+}
+
+.verisure_mobile .vs-hero__since {
+	margin-top: 2px;
+	font-size: 9.5px;
+	line-height: 12px;
+}
+
+/* Serrure : libellé + état (couleur de l'état), boutons toujours entiers à droite.
+   Pas d'icône de clé : la place est laissée au texte ("Déverrouillée"), coupé par "…" en dernier recours */
+.verisure_mobile .vs-lock {
+	gap: 5px;
+	height: 38px;
+	padding: 0 5px 0 8px;
+}
+
+.verisure_mobile .vs-lock .vs-label {
+	font-size: 9.5px;
+	line-height: 11px;
+}
+
+.verisure_mobile .vs-lock .vs-value {
+	font-size: 11px;
+	line-height: 14px;
+}
+
+.verisure_mobile .vs-btn {
+	width: 26px;
+	height: 26px;
+	font-size: 11px;
+	border-radius: 7px;
+}
+
+/* Modes : icônes seules (libellé en infobulle) */
+.verisure_mobile .vs-modes-card {
+	height: auto;
+	padding: 5px;
+}
+
+.verisure_mobile .vs-modes {
+	gap: 4px;
+	margin-top: 0;
+}
+
+.verisure_mobile .vs-mode {
+	height: 34px;
+	border-radius: 7px;
+}
+
+.verisure_mobile .vs-mode i {
+	font-size: 13px;
 }
