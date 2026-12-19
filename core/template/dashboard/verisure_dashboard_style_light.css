@@ -25,7 +25,7 @@
 	/* Icône du titre (blanc illisible sur fond clair : couleur du texte) */
 	--verisure-logo: var(--verisure-text);
 
-	/* Icônes, bouton Actualiser (bleu myBMW) */
+	/* Icônes, bouton Actualiser */
 	--verisure-icon: #3a5a7a;
 	--verisure-icon-text: #3a5a7a;
 	--verisure-icon-bg: rgba(58, 90, 122, 0.16);

@@ -139,13 +139,28 @@
    on neutralise les styles du cœur prévus pour la petite icône de la barre de titre standard */
 div.eqLogic-widget.verisure_flat span.vs-refresh.cmd.refresh {
 	position: static !important;		/* mobile : le cœur le place en absolu (right: 0) */
+	display: grid !important;
+	place-items: center !important;
+	width: 32px !important;
+	height: 32px !important;
 	margin: 0 !important;
+	padding: 0 !important;				/* le cœur ajoute une marge interne à l'icône refresh standard : elle décentrait l'icône */
+	line-height: 0 !important;
+	text-align: center !important;
 }
 
+/* Icône dans une boîte carrée de 14px, sans marge ni décalage : centrée dans le rond, y compris pendant la rotation */
 div.eqLogic-widget.verisure_flat span.vs-refresh.cmd.refresh > i,
 div.eqLogic-widget.verisure_flat span.vs-refresh.cmd.refresh > i:hover {
+	position: static !important;
+	display: block !important;
+	width: 14px !important;
+	height: 14px !important;
 	margin: 0 !important;				/* mobile : le cœur ajoute margin-top: 6px */
+	padding: 0 !important;
 	font-size: 13px !important;
+	line-height: 15px !important;
+	text-align: center !important;
 	color: #ffffff !important;
 }
 
@@ -364,7 +379,7 @@ div.eqLogic-widget.verisure_flat span.vs-refresh.cmd.refresh > i:hover {
 	color: var(--vs-state-text);
 }
 
-/* Boutons d'action (serrure) : même style que les actions parcelTracking */
+/* Boutons d'action (serrure) */
 .verisure_flat .vs-btn {
 	display: grid;
 	flex: none;
@@ -566,7 +581,7 @@ div.eqLogic-widget.verisure_flat span.vs-btn > i {
 	left: 15px;
 }
 
-/* ---------- Derniers évènements : frise reprise de parcelTracking ---------- */
+/* ---------- Derniers évènements : frise ---------- */
 
 .verisure_flat .vs-history-card {
 	height: 152px;
@@ -803,14 +818,17 @@ div.eqLogic-widget.verisure_flat.verisure_mobile {
 .verisure_mobile .vs-signal b:nth-child(4) { height: 8.5px; }
 .verisure_mobile .vs-signal b:nth-child(5) { height: 10px; }
 
-.verisure_mobile .vs-refresh {
-	width: 24px;
-	height: 24px;
+div.eqLogic-widget.verisure_flat.verisure_mobile span.vs-refresh.cmd.refresh {
+	width: 24px !important;
+	height: 24px !important;
 }
 
 div.eqLogic-widget.verisure_flat.verisure_mobile span.vs-refresh.cmd.refresh > i,
 div.eqLogic-widget.verisure_flat.verisure_mobile span.vs-refresh.cmd.refresh > i:hover {
+	width: 11px !important;
+	height: 11px !important;
 	font-size: 10px !important;
+	line-height: 12px !important;
 }
 
 /* Bandeau alarme */
