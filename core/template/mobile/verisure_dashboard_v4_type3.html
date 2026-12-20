@@ -1,4 +1,4 @@
-<div class="eqLogic-widget eqLogic noResize verisure verisure_flat verisure_mobile verisure_widget_#id#" style="color:#color#; #style#;" data-eqType="#eqType#" data-translate-category="#translate_category#" data-category="#category#" data-tags="#tags#" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" data-version="mobile">
+<div class="eqLogic-widget eqLogic noResize verisure verisure_flat verisure_mobile col2 verisure_widget_#id#" style="color:#color#; #style#;" data-eqType="#eqType#" data-translate-category="#translate_category#" data-category="#category#" data-tags="#tags#" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" data-version="mobile">
 
 	<!-- En-tête : icône, nom, dernière mise à jour, réseau et rafraichissement -->
 	<div class="vs-header">
@@ -23,18 +23,20 @@
 
 	<!-- Serrure connectée (masquée si absente) -->
 	<div class="vs-card vs-lock lockCard#id#">
-		<div class="vs-lock__text"><div class="vs-label">{{Serrure}}</div><div class="vs-value lockState#id#">-</div></div>
+		<span class="vs-lock__icon"><i class="fas fa-key"></i></span>
+		<div class="vs-lock__text"><div class="vs-label">{{Serrure connectée}}</div><div class="vs-value lockState#id#">-</div></div>
 		<span class="vs-btn vs-cmd cmd" data-cmd_id="#connectedLockOpen_id#" title="{{Ouverture serrure}}"><i class="fas fa-door-open"></i></span>
 		<span class="vs-btn vs-cmd cmd" data-cmd_id="#connectedLockClose_id#" title="{{Fermeture serrure}}"><i class="fas fa-door-closed"></i></span>
 	</div>
 
-	<!-- Modes : icônes seules, un clic active le mode -->
+	<!-- Modes : un clic active le mode -->
 	<div class="vs-card vs-modes-card">
+		<div class="vs-card__title"><i class="fas fa-sliders-h"></i>{{Modes}}</div>
 		<div class="vs-modes modes#id#">
-			<div class="vs-mode vs-cmd cmd" data-mode="total" data-cmd_id="#armed_id#" data-visible="#armed_visible#" title="{{Mode Total}}"><i class="fas fa-lock"></i></div>
-			<div class="vs-mode vs-cmd cmd" data-mode="partial" data-cmd_id="#armed_day_id#" data-visible="#armed_day_visible#" title="{{Mode Partiel}}"><i class="fas fa-shield-alt"></i></div>
-			<div class="vs-mode vs-cmd cmd" data-mode="ext" data-cmd_id="#armed_ext_id#" data-visible="#armed_ext_visible#" title="{{Mode Extérieur}}"><i class="fas fa-home"></i></div>
-			<div class="vs-mode vs-cmd cmd" data-mode="off" data-cmd_id="#released_id#" data-visible="#released_visible#" title="{{Désactivation}}"><i class="fas fa-lock-open"></i></div>
+			<div class="vs-mode vs-cmd cmd" data-mode="total" data-cmd_id="#armed_id#" data-visible="#armed_visible#" title="{{Mode Total}}"><i class="fas fa-lock"></i><span>{{Total}}</span></div>
+			<div class="vs-mode vs-cmd cmd" data-mode="partial" data-cmd_id="#armed_day_id#" data-visible="#armed_day_visible#" title="{{Mode Partiel}}"><i class="fas fa-shield-alt"></i><span>{{Partiel}}</span></div>
+			<div class="vs-mode vs-cmd cmd" data-mode="ext" data-cmd_id="#armed_ext_id#" data-visible="#armed_ext_visible#" title="{{Mode Extérieur}}"><i class="fas fa-home"></i><span>{{Extérieur}}</span></div>
+			<div class="vs-mode vs-cmd cmd" data-mode="off" data-cmd_id="#released_id#" data-visible="#released_visible#" title="{{Désactivation}}"><i class="fas fa-lock-open"></i><span>{{Off}}</span></div>
 		</div>
 	</div>
 
@@ -66,20 +68,20 @@
 			return cmdId !== '' && cmdId !== "''";
 		}
 
-		// Date "2026-12-13 18:42:05" -> "13/12 18:42" (format court pour le mobile)
+		// Date "2026-12-13 18:42:05" -> "13/12 à 18:42"
 		function formatDate#id#(value) {
 			value = cleanValue#id#(value);
 			var match = value.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
 			if ( !match )  { return value; }
-			return match[3] + '/' + match[2] + ' ' + match[4] + ':' + match[5];
+			return match[3] + '/' + match[2] + " {{à}} " + match[4] + ':' + match[5];
 		}
 
-		// Dernière mise à jour "13/12/2026 21:02:16" -> "13/12 à 21:02"
+		// Dernière mise à jour "13/12/2026 21:02:16" -> "Mis à jour le 13/12 à 21:02"
 		function formatUpdate#id#(value) {
 			value = cleanValue#id#(value);
 			var match = value.match(/^(\d{2}\/\d{2})\/\d{4}\s+(\d{2}:\d{2})/);
 			if ( !match )  { return value; }
-			return match[1] + " {{à}} " + match[2];
+			return "{{Mis à jour le}} " + match[1] + " {{à}} " + match[2];
 		}
 
 		function setState#id#(element, state) {
@@ -112,7 +114,7 @@
 
 			// "depuis" : date du dernier changement de mode dans les derniers évènements, sinon date de la commande mode
 			var since = formatDate#id#(data#id#.armDate != '' ? data#id#.armDate : data#id#.modeDate);
-			widget#id#.find('.heroSince#id#').text(since == '' ? '' : "{{depuis}} " + since);
+			widget#id#.find('.heroSince#id#').text(since == '' ? '' : "{{depuis le}} " + since);
 
 			// Boutons : mode de base + Extérieur si combiné (ex. Total + Ext)
 			widget#id#.find('.vs-mode').each(function () {
@@ -174,7 +176,11 @@
 				$(this).toggle(visible);
 			});
 			widget#id#.find('.networkBtn#id#').toggle(isCmd#id#(cmds#id#.network));
-			widget#id#.find('.lockCard#id#').toggle('#connectedLock#' == '1' && isCmd#id#(cmds#id#.lock));
+			var lockShown = ('#connectedLock#' == '1' && isCmd#id#(cmds#id#.lock));
+			widget#id#.find('.lockCard#id#').toggle(lockShown);
+
+			//----- Hauteur fixe dès l'affichage : le mobile place les widgets (Packery) d'après leur hauteur à l'insertion, avant le chargement des feuilles de style
+			widget#id#.css('height', (lockShown ? '350px' : '278px'));
 		}
 
 

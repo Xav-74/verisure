@@ -751,162 +751,134 @@ div.eqLogic-widget.verisure_flat span.vs-btn > i {
 }
 
 /* ======================================================================
-   Widget mobile (templates core/template/mobile) : même style, en compact
-   Largeur fixée par Jeedom (demi-écran sur téléphone, ~170 à 190px), hauteur libre
+   Widget mobile (templates core/template/mobile) : même style, sur toute la largeur de l'écran
+   Classe col2 : Jeedom lui donne 2 colonnes (~378px sur un téléphone de 390px), hauteur fixée par le JS du widget
    ====================================================================== */
 
 /* Le CSS mobile du cœur impose border: none et font-size: 14px (!important) sur .eqLogic.eqLogic-widget */
 div.eqLogic-widget.verisure_flat.verisure_mobile {
-	gap: 6px;
-	padding: 8px !important;
+	gap: 8px;
+	padding: 10px !important;
 	border: 1px solid var(--verisure-border) !important;
-	border-radius: 14px !important;
+	border-radius: 16px !important;
 	font-size: 12px !important;
 	text-align: left !important;
 }
 
 .verisure_mobile .vs-card {
-	border-radius: 10px;
+	border-radius: 12px;
 }
 
 /* En-tête */
 .verisure_mobile .vs-header {
-	gap: 6px;
-	height: 26px;
-	padding: 0;
+	gap: 10px;
+	height: 36px;
 }
 
 .verisure_mobile .vs-logo {
-	width: 16px;
-	height: 16px;
-	font-size: 15px;
+	width: 24px;
+	height: 24px;
+	font-size: 20px;
 }
 
 .verisure_mobile .vs-header__name {
-	font-size: 12.5px;
-	line-height: 15px;
+	font-size: 15px;
+	line-height: 19px;
 }
 
-.verisure_mobile .vs-header__sub {
-	font-size: 9.5px;
-	line-height: 11px;
-}
-
-.verisure_mobile .vs-header__sub i {
-	margin-right: 3px;
-}
-
-/* Qualité du réseau : barres seules, sans bouton */
 .verisure_mobile .vs-network {
-	width: auto;
-	height: auto;
-	background: none;
+	width: 36px;
+	height: 36px;
 }
-
-.verisure_mobile .vs-signal {
-	gap: 1.5px;
-	height: 10px;
-}
-
-.verisure_mobile .vs-signal b {
-	width: 2.5px;
-}
-
-.verisure_mobile .vs-signal b:nth-child(1) { height: 2.5px; }
-.verisure_mobile .vs-signal b:nth-child(2) { height: 4.5px; }
-.verisure_mobile .vs-signal b:nth-child(3) { height: 6.5px; }
-.verisure_mobile .vs-signal b:nth-child(4) { height: 8.5px; }
-.verisure_mobile .vs-signal b:nth-child(5) { height: 10px; }
 
 div.eqLogic-widget.verisure_flat.verisure_mobile span.vs-refresh.cmd.refresh {
-	width: 24px !important;
-	height: 24px !important;
+	width: 36px !important;
+	height: 36px !important;
 }
 
 div.eqLogic-widget.verisure_flat.verisure_mobile span.vs-refresh.cmd.refresh > i,
 div.eqLogic-widget.verisure_flat.verisure_mobile span.vs-refresh.cmd.refresh > i:hover {
-	width: 11px !important;
-	height: 11px !important;
-	font-size: 10px !important;
-	line-height: 12px !important;
+	width: 15px !important;
+	height: 15px !important;
+	font-size: 14px !important;
+	line-height: 16px !important;
 }
 
 /* Bandeau alarme */
 .verisure_mobile .vs-hero {
-	gap: 7px;
-	height: 70px;
-	padding: 0 7px;
+	height: 96px;
 }
 
 .verisure_mobile .vs-ring {
-	width: 46px;
-	height: 46px;
-	border-width: 4px;
-	box-shadow: 0 0 12px 2px color-mix(in srgb, var(--vs-state) 45%, transparent);
+	width: 70px;
+	height: 70px;
+	border-width: 5px;
+	box-shadow: 0 0 18px 3px color-mix(in srgb, var(--vs-state) 45%, transparent);
 }
 
 .verisure_mobile .vs-ring__icon {
-	inset: 4px;
-	font-size: 14px;
-}
-
-.verisure_mobile .vs-hero__state {
-	font-size: 15px;
-	line-height: 18px;
+	inset: 6px;
+	font-size: 20px;
 }
 
 .verisure_mobile .vs-hero__mode {
-	font-size: 11px;
-	line-height: 14px;
+	font-size: 14px;
+	line-height: 18px;
 }
 
 .verisure_mobile .vs-hero__since {
-	margin-top: 2px;
-	font-size: 9.5px;
-	line-height: 12px;
+	margin-top: 3px;
+	font-size: 12px;
+	line-height: 15px;
 }
 
-/* Serrure : libellé + état (couleur de l'état), boutons toujours entiers à droite.
-   Pas d'icône de clé : la place est laissée au texte ("Déverrouillée"), coupé par "…" en dernier recours */
+/* Serrure : boutons tactiles larges, état toujours lisible en entier */
 .verisure_mobile .vs-lock {
-	gap: 5px;
+	height: 64px;
+	padding: 0 8px 0 12px;
+}
+
+.verisure_mobile .vs-lock__icon {
+	width: 38px;
 	height: 38px;
-	padding: 0 5px 0 8px;
+	font-size: 16px;
+	border-radius: 11px;
 }
 
 .verisure_mobile .vs-lock .vs-label {
-	font-size: 9.5px;
-	line-height: 11px;
-}
-
-.verisure_mobile .vs-lock .vs-value {
-	font-size: 11px;
+	font-size: 11.5px;
 	line-height: 14px;
 }
 
-.verisure_mobile .vs-btn {
-	width: 26px;
-	height: 26px;
-	font-size: 11px;
-	border-radius: 7px;
+.verisure_mobile .vs-lock .vs-value {
+	font-size: 16px;
+	line-height: 20px;
 }
 
-/* Modes : icônes seules (libellé en infobulle) */
+.verisure_mobile .vs-btn {
+	width: 66px;
+	height: 46px;
+	font-size: 18px;
+	border-radius: 11px;
+}
+
+/* Modes : boutons tactiles de 60px, icône et libellé */
 .verisure_mobile .vs-modes-card {
-	height: auto;
-	padding: 5px;
+	height: 108px;
+	padding: 10px 12px 12px;
 }
 
 .verisure_mobile .vs-modes {
-	gap: 4px;
-	margin-top: 0;
+	gap: 6px;
 }
 
 .verisure_mobile .vs-mode {
-	height: 34px;
-	border-radius: 7px;
+	gap: 5px;
+	height: 60px;
+	font-size: 11.5px;
+	border-radius: 11px;
 }
 
 .verisure_mobile .vs-mode i {
-	font-size: 13px;
+	font-size: 19px;
 }
