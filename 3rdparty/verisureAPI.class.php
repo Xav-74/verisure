@@ -946,10 +946,12 @@ class verisureAPI {
 		$response = $result[1];
 		log::add('verisure', 'debug', '│ Request xSDisarmPanel - httpRespCode => '.$httpRespCode.' - response => '.$response);
 
+		$httpRespCode2 = '';
+		$response2 = '';
 		$res = json_decode($response, true);
-		$referenceId = $res['data']['xSDisarmPanel']['referenceId'];
-		if ( $res['data']['xSDisarmPanel']['res'] == "OK" ) {
+		if ( ($res['data']['xSDisarmPanel']['res'] ?? null) == "OK" ) {
 
+			$referenceId = $res['data']['xSDisarmPanel']['referenceId'];
 			$counter = 1;
 			$wait = "WAIT";
 			While ($wait == "WAIT")  {
@@ -963,12 +965,12 @@ class verisureAPI {
 				$response2 = $result2[1];
 								
 				$res2 = json_decode($response2, true);
-				$wait = $res2['data']['xSDisarmStatus']['res'];
+				$wait = $res2['data']['xSDisarmStatus']['res'] ?? null;
 				$counter++;
 			}
+			log::add('verisure', 'debug', '│ Request DisarmStatus - httpRespCode => '.$httpRespCode2.' - response => '.$response2);
 		}
-		log::add('verisure', 'debug', '│ Request DisarmStatus - httpRespCode => '.$httpRespCode2.' - response => '.$response2);
-
+		
 		return array($httpRespCode, $response, $httpRespCode2, $response2);
 	}
 

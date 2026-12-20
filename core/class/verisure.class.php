@@ -1113,7 +1113,7 @@ class verisure extends eqLogic {
 				$mode = "DARM1";
 				log::add('verisure', 'debug', '│ Mode : '.$mode);
 				$result_DisarmAlarm = $MyAlarm->DisarmAlarm($mode, $this->GetAlarmStatus());
-			}			
+			}	
 			
 			$response_DisarmAlarm = json_decode($result_DisarmAlarm[3], true);
 			$result_Logout = $MyAlarm->Logout();
