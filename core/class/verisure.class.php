@@ -1104,6 +1104,17 @@ class verisure extends eqLogic {
 			$mode = $this->GetDisarmMode();
           	log::add('verisure', 'debug', '│ Mode : '.$mode);
 			$result_DisarmAlarm = $MyAlarm->DisarmAlarm($mode, $this->GetAlarmStatus());
+			
+			// Certaines centrales rejettent DARMPERI / DARM1DARMPERI (erreur 4 / 404) : on retente avec DARM1
+			$response_Submit = json_decode($result_DisarmAlarm[1], true);
+			$errStatus = $response_Submit['errors'][0]['data']['status'] ?? null;
+			if ( $mode != "DARM1" && ( in_array($errStatus, [400, 404]) || $result_DisarmAlarm[0] == 400 ) ) {
+				log::add('verisure', 'debug', '│ Mode '.$mode.' rejected - fallback to DARM1');
+				$mode = "DARM1";
+				log::add('verisure', 'debug', '│ Mode : '.$mode);
+				$result_DisarmAlarm = $MyAlarm->DisarmAlarm($mode, $this->GetAlarmStatus());
+			}			
+			
 			$response_DisarmAlarm = json_decode($result_DisarmAlarm[3], true);
 			$result_Logout = $MyAlarm->Logout();
           	
